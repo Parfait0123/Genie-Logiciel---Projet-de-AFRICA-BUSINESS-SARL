@@ -1,0 +1,104 @@
+\chapter{Administration et securisation de la base de donnees}
+
+\section{Objectifs de l'administration}
+L'administration vise a garantir que la base reste disponible, coherente et accessible uniquement aux personnes autorisees. Le sujet demande explicitement de creer les utilisateurs, de leur attribuer des privileges, de securiser les comptes, puis de realiser une sauvegarde complete et une restauration dans une nouvelle base de test.
+
+Il faut distinguer deux niveaux d'identite : le compte applicatif associe a l'employe, conserve dans la table UTILISATEUR, et le compte MySQL qui determine les operations autorisees sur le serveur de base de donnees. Le compte MySQL ne doit pas etre partage entre plusieurs agents.
+
+\section{Politique de gestion des acces}
+Le principe retenu est celui du moindre privilege : chaque role ne recoit que les droits necessaires a ses taches. Les droits de lecture, d'insertion, de modification, de suppression et d'execution de procedures sont distribues selon le domaine fonctionnel.
+
+\begin{table}[H]
+\centering
+\caption{Matrice indicative des privileges MySQL}
+\label{tab:privileges}
+\begin{tabularx}{\textwidth}{p{3.1cm} X X}
+\toprule
+\textbf{Role} & \textbf{Privileges principaux} & \textbf{Restrictions} \\
+\midrule
+Direction & Consultation des tables et rapports. & Pas de modification des transactions. \\
+Commercial & Lecture des clients, produits, stocks et factures ; creation et mise a jour des clients ; creation des ventes et de leurs lignes ; execution de la procedure de validation. & Pas d'acces aux paiements ni aux fonctions RH. \\
+Achats & Gestion des fournisseurs, commandes et lignes ; enregistrement des receptions. & Pas de modification des ventes et paiements. \\
+Magasin & Consultation des produits, du stock et des mouvements ; insertion de mouvements autorises. & Pas de modification des factures ou donnees comptables. \\
+Comptabilite & Consultation des factures et de leur situation ; insertion des paiements. & Pas de modification des produits ou du stock. \\
+RH & Lecture des services et gestion des dossiers employes. & Pas d'acces necessaire aux montants de vente et aux paiements. \\
+Administration & Privileges sur le schema applicatif pour maintenance et administration des objets. & Les privileges serveur de gestion des comptes restent reserves au DBA. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cette matrice est une base de travail. Les operations reelles et les contraintes legales de l'entreprise doivent etre verifiees avant la mise en production. Le role Direction dispose ici d'un droit de lecture etendu ; il peut etre reduit aux vues de synthese si certaines donnees personnelles ou commerciales doivent rester confidentielles.
+
+\section{Creation des roles et des comptes}
+MySQL 8 permet de regrouper les privileges dans des roles. Les comptes individuels recoivent ensuite le role correspondant a leur fonction. Le role Comptabilite execute une procedure qui verrouille la facture avant l'insertion du paiement ; le role Magasin passe par une procedure limitee aux ajustements manuels de stock. Le fichier \path{sql/07_administration_utilisateurs.sql} illustre cette organisation.
+
+Exemple de creation d'un role et d'attribution de droits :
+\begin{lstlisting}[caption={Exemple simplifie de role MySQL}]
+CREATE ROLE IF NOT EXISTS 'role_comptabilite'@'%';
+GRANT SELECT ON africa_business.facture
+  TO 'role_comptabilite'@'%';
+GRANT INSERT ON africa_business.paiement
+  TO 'role_comptabilite'@'%';
+\end{lstlisting}
+
+Les comptes d'exemple du script utilisent volontairement des secrets de remplacement. Ils ne doivent pas etre conserves tels quels. Avant execution, il faut choisir des mots de passe uniques, longs et aleatoires, configurer l'hote correspondant au reseau et supprimer les comptes inutiles. En production, l'authentification, le renouvellement des secrets, les connexions chiffrees et la journalisation doivent suivre la politique de securite de l'organisation.
+
+\section{Mesures de securisation}
+Les mouvements de stock et les lignes de reception sont traites comme des traces historiques immuables : les declencheurs refusent leur modification ou leur suppression. Une correction doit etre materialisee par un mouvement correctif motive, afin de conserver l'audit des quantites. Les mesures recommandees sont les suivantes :
+\begin{itemize}
+  \item attribuer un compte nominatif a chaque utilisateur ;
+  \item ne jamais enregistrer un mot de passe en clair dans la base ; conserver uniquement une empreinte produite par un algorithme adapte a la gestion des mots de passe ;
+  \item limiter les hôtes autorises a se connecter au serveur MySQL ;
+  \item ne pas exposer directement le port de la base de donnees sur Internet ;
+  \item utiliser des connexions chiffrees lorsque les communications quittent la machine locale ;
+  \item eviter les comptes applicatifs disposant de privileges globaux ou de \Code{GRANT OPTION} ;
+  \item separer les environnements de test et de production ;
+  \item conserver les journaux et surveiller les echecs d'authentification ;
+  \item desactiver rapidement les comptes des personnes qui ne sont plus autorisees ;
+  \item limiter les suppressions physiques afin de preserver l'historique des transactions.
+\end{itemize}
+
+Le mot de passe applicatif doit etre traite par l'application avec un algorithme de hachage adapte (par exemple Argon2id ou bcrypt). Le champ \Code{mot_de_passe_hash} du schema ne contient pas le mot de passe lui-meme. Le script SQL n'effectue pas l'authentification applicative ; il prepare uniquement la structure de stockage du compte.
+
+\section{Sauvegarde complete}
+Une sauvegarde logique complete permet de conserver le schema, les donnees, les declencheurs et les procedures. Le dossier comprend le script \Code{scripts/sauvegarde.sh}, qui utilise \Code{mysqldump}. Une commande equivalente sous Windows est fournie dans \path{scripts/commandes_windows.txt}.
+
+Exemple de commande :
+\begin{lstlisting}[caption={Sauvegarde complete avec mysqldump}]
+mysqldump --host=localhost --user=root --password \\
+  --single-transaction --routines --triggers --events \\
+  --hex-blob --default-character-set=utf8mb4 \\
+  africa_business > africa_business_backup.sql
+\end{lstlisting}
+
+L'option \Code{--single-transaction} fournit une vue coherente pour les tables InnoDB pendant la sauvegarde. Les options \Code{--routines} et \Code{--triggers} incluent les objets programmables necessaires au fonctionnement. Le fichier de sauvegarde doit etre stocke dans un emplacement protege, de preference chiffre et distinct du serveur principal. Une politique reguliere doit definir la frequence, la duree de conservation et la copie hors site.
+
+\section{Restauration dans une nouvelle base de test}
+La restauration doit etre effectuee dans un schema distinct afin de ne pas ecraser la base d'origine. Le script \Code{scripts/restauration_test.sh} cree la base \Code{africa_business_test} puis importe le fichier de sauvegarde. La procedure Windows est egalement documentee.
+
+Exemple de restauration :
+\begin{lstlisting}[caption={Creation du schema de test et restauration}]
+CREATE DATABASE africa_business_test
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
+\end{lstlisting}
+\begin{lstlisting}[caption={Import du fichier de sauvegarde}]
+mysql --host=localhost --user=root --password \\
+  africa_business_test < africa_business_backup.sql
+\end{lstlisting}
+
+Apres l'import, les controles suivants doivent etre effectues :
+\begin{enumerate}
+  \item verifier que les tables, vues, declencheurs et procedures existent ;
+  \item comparer le nombre d'enregistrements de quelques tables principales ;
+  \item consulter plusieurs ventes et leurs lignes ;
+  \item verifier la vue des situations de factures ;
+  \item verifier les quantites de stock et l'historique des mouvements ;
+  \item executer une requete de gestion et un test controle dans la base de test ;
+  \item documenter la date, le fichier utilise, le resultat et les anomalies eventuelles.
+\end{enumerate}
+
+Une sauvegarde n'est pas consideree comme fiable uniquement parce que le fichier a ete cree. La capacite a restaurer ce fichier et a retrouver des donnees coherentes doit etre verifiee periodiquement.
+
+\section{Conclusion du chapitre}
+La securisation repose sur la separation des roles, l'attribution de privileges minimaux, la protection des secrets, la limitation des connexions et la verification des sauvegardes. La restauration dans une base distincte constitue un test concret de la capacite de recuperation du dispositif.

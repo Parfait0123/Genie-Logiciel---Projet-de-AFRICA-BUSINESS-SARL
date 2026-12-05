@@ -1,0 +1,120 @@
+\chapter{Realisation de la base de donnees avec MySQL}
+
+\section{Environnement technique}
+La base est concue pour MySQL 8.0.16 ou une version ulterieure. Cette version est recommandee afin de disposer des contraintes \Code{CHECK} appliquees, des roles MySQL et des fonctionnalites de vues et de procedures utilisees dans le projet. Le moteur InnoDB est retenu pour les transactions et les contraintes referentielles. Le jeu de caracteres \Code{utf8mb4} prend en charge les caracteres accentues et les langues utilisant plusieurs octets.
+
+L'administration peut etre realisee depuis le client en ligne de commande MySQL ou un outil graphique tel que MySQL Workbench. Le choix de l'outil graphique ne change pas le contenu des scripts SQL.
+
+\section{Organisation des scripts}
+Les scripts sont numerotes afin de respecter leurs dependances. Ils doivent etre executes dans l'ordre suivant :
+
+\begin{table}[H]
+\centering
+\caption{Ordre d'execution des scripts SQL}
+\label{tab:ordre-sql}
+\begin{tabularx}{\textwidth}{p{4.1cm} p{2.2cm} X}
+\toprule
+\textbf{Fichier} & \textbf{Ordre} & \textbf{Contenu} \\
+\midrule
+\path{00_creation_base.sql} & 1 & Creation du schema \Code{africa_business}. \\
+\path{01_schema.sql} & 2 & Creation des tables, cles, contraintes et vues. \\
+\path{02_triggers.sql} & 3 & Controle et mise a jour du stock, controle des paiements et receptions. \\
+\path{03_procedures.sql} & 4 & Procedures transactionnelles de validation de vente, d'enregistrement des paiements et d'ajustement du stock. \\
+\path{04_donnees_demo.sql} & 5 & Donnees fictives de demonstration et operations de test. \\
+\path{05_requetes_gestion.sql} & 6 & Dix requetes correspondant aux etats demandes dans le sujet. \\
+\path{06_exemples_crud.sql} & 7 & Exemples d'insertion, consultation, modification et suppression. \\
+\path{07_administration_utilisateurs.sql} & 8 & Roles MySQL, comptes et privileges. A executer par un administrateur. \\
+\path{08_verifications.sql} & 9 & Controles d'integrite des montants, des factures, des paiements, des stocks et des receptions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les scripts 00 a 06 construisent et testent la base. Le script d'administration peut etre execute ensuite par un compte disposant des privileges necessaires. Le script 08 permet enfin de lancer plusieurs controles d'integrite ; les requetes d'audit doivent retourner zero ligne lorsqu'aucune anomalie n'est detectee. Dans un environnement de production, les mots de passe d'exemple de ce fichier doivent etre remplaces avant execution et les hotes doivent etre adaptes a l'architecture reseau.
+
+\section{Creation de la base et des tables}
+La base est creee avec le jeu de caracteres UTF-8 complet :
+
+\begin{lstlisting}[caption={Creation du schema MySQL}]
+CREATE DATABASE IF NOT EXISTS africa_business
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
+USE africa_business;
+\end{lstlisting}
+
+Les tables sont ensuite creees avec leurs cles et contraintes. La definition complete figure dans \Code{sql/01_schema.sql}. Les principales categories de tables sont les donnees de reference (services, employes, clients, fournisseurs, categories et produits), les transactions (ventes, factures, paiements, commandes et receptions) et les tables de detail (lignes de vente, lignes de commande, lignes de reception et mouvements de stock).
+
+\section{Mise a jour coherente du stock}
+Le stock courant est enregistre dans la table STOCK et l'historique des changements dans MOUVEMENT\_STOCK. Un declencheur applique chaque mouvement au stock courant. Une sortie ou un ajustement negatif est refuse si la quantite disponible est insuffisante.
+
+La validation d'une vente est centralisee dans la procedure stockee \Code{sp_valider_vente}. Cette procedure demarre une transaction, verifie le statut de la vente et la presence d'au moins une ligne, controle la disponibilite de chaque produit, enregistre les sorties, calcule le montant total, passe la vente a l'etat valide et cree la facture associee. En cas d'erreur, la transaction est annulee. Ce mecanisme evite qu'une vente partiellement enregistree laisse le stock dans un etat incoherent.
+
+\section{Gestion des commandes et des receptions}
+Une commande fournisseur n'augmente pas le stock au moment de sa creation. Seule la reception physique des marchandises provoque une entree de stock. Le modele autorise plusieurs receptions pour une meme commande et controle que le cumul des quantites recues ne depasse pas les quantites commandees.
+
+Lors de l'insertion d'une ligne de reception, les declencheurs mettent a jour la quantite recue de la ligne de commande, ajoutent le mouvement d'entree correspondant et actualisent l'etat de la commande. Cette separation distingue la commande commerciale de la disponibilite reelle des produits.
+
+\section{Insertion des donnees de demonstration}
+Le fichier \Code{sql/04_donnees_demo.sql} insere des services, des employes, des clients, des fournisseurs, des categories et des produits fictifs. Il enregistre un stock initial, une commande fournisseur suivie d'une reception, cinq ventes validees et plusieurs paiements. Les donnees sont volontairement construites pour tester les differents cas : client sans achat, client ayant plusieurs achats, facture reglee, facture partiellement reglee et facture impayee, ainsi qu'un produit qui n'apparait dans aucune vente.
+
+Les noms, numeros de telephone, adresses, courriels, dates et montants de cet echantillon ne correspondent pas a des donnees reelles. Les montants n'imposent aucune devise. Avant une utilisation reelle, les prix, les taxes, les modes de paiement et les donnees de l'entreprise devront etre remplaces et valides.
+
+\section{Operations de manipulation des donnees}
+Les operations de base sont realisees au moyen des instructions SQL suivantes :
+\begin{itemize}
+  \item \Code{INSERT} ajoute un enregistrement ;
+  \item \Code{SELECT} consulte un ou plusieurs enregistrements ;
+  \item \Code{UPDATE} modifie les valeurs d'enregistrements existants ;
+  \item \Code{DELETE} supprime un enregistrement lorsque les contraintes referentielles et les regles de conservation l'autorisent.
+\end{itemize}
+
+Le script \Code{sql/06_exemples_crud.sql} fournit un exemple limite a un client de test. Dans le fonctionnement courant, les suppressions d'informations de reference doivent rester exceptionnelles. Une desactivation logique est souvent preferable lorsqu'un historique commercial doit etre conserve.
+
+\section{Requetes SQL de gestion}
+Les dix requetes demandees sont regroupees dans \Code{sql/05_requetes_gestion.sql}. Le tableau \ref{tab:requete-sens} precise leur interpretation, afin d'eviter les ambiguites de calcul.
+
+\begin{longtable}{p{0.8cm} p{4.3cm} p{8.5cm}}
+\caption{Objectif et definition des dix requetes de gestion}\label{tab:requete-sens}\\
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Etat demande} & \textbf{Definition retenue} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Etat demande} & \textbf{Definition retenue} \\
+\midrule
+\endhead
+1 & Cinq produits les plus vendus & Classement des produits selon la somme des quantites figurant dans les lignes de ventes validees. Le tri porte sur les unites vendues et non sur le chiffre d'affaires par produit. \\
+2 & Clients ayant effectue moins de trois achats & Nombre de ventes validees par client inferieur a trois. Le LEFT JOIN permet egalement de faire apparaitre les clients n'ayant effectue aucun achat. \\
+3 & Montant total des ventes par commercial & Somme des montants des ventes validees rattachees a chaque commercial. \\
+4 & Fournisseurs de l'entreprise & Liste des fournisseurs actifs avec leurs principales coordonnees. \\
+5 & Produits jamais vendus & Produits pour lesquels aucune ligne appartenant a une vente validee n'existe. \\
+6 & Factures impayees ou partiellement payees & Comparaison du montant facture avec la somme des paiements. La vue \Code{vw_situation_factures} calcule le statut et le reste a payer. \\
+7 & Montant total des paiements recus & Somme des montants de tous les paiements enregistres. \\
+8 & Ventes entre deux dates & Selection des ventes validees dont la date est comprise entre deux bornes incluses, modifiables dans le script. \\
+9 & Meilleur client selon le montant total des achats & Client dont la somme des ventes validees est maximale. En cas d'egalite, toutes les lignes ex aequo sont retournees. \\
+10 & Chiffre d'affaires de chaque commercial & Somme des montants des ventes validees par commercial, selon la definition de chiffre d'affaires retenue dans le projet. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Remarque sur les requetes 3 et 10}
+Les requetes 3 et 10 sont redigees differemment dans le sujet, mais aucune definition distincte du montant des ventes et du chiffre d'affaires n'est fournie. Avec le schema retenu, les deux expressions conduisent donc au meme indicateur : la somme des ventes validees par commercial. Il ne serait pas rigoureux d'inventer une difference. Si l'enseignant attend une distinction (par exemple ventes hors taxes, chiffre d'affaires net des remises ou encaissements), elle devra etre precisee et le modele adapte.
+
+\subsection{Remarque sur les achats clients}
+Pour la requete 2, un achat est interprete comme une vente validee, et non comme une ligne de produit. Une vente contenant cinq produits compte donc comme un achat. Cette convention est necessaire pour donner un sens stable au seuil de trois achats.
+
+\section{Verification et tests fonctionnels}
+Les controles suivants doivent etre executes apres le chargement des scripts. Le fichier \Code{sql/08_verifications.sql} regroupe les principaux controles automatiques :
+\begin{enumerate}
+  \item verifier que les six services et les donnees de demonstration sont presents ;
+  \item consulter STOCK et rapprocher les quantites avec les mouvements enregistres ;
+  \item valider une vente dont le stock est suffisant et verifier la creation d'une facture ;
+  \item tenter de valider une vente avec une quantite superieure au stock et verifier le rejet ;
+  \item verifier qu'une commande n'augmente pas le stock avant reception ;
+  \item enregistrer une reception partielle puis verifier le stock et la quantite restant a recevoir ;
+  \item enregistrer plusieurs paiements sur une facture et verifier sa situation ;
+  \item tenter un paiement superieur au solde et verifier le rejet ;
+  \item executer les dix requetes et examiner les resultats ;
+  \item verifier les privileges des differents comptes MySQL.
+\end{enumerate}
+
+\section{Conclusion du chapitre}
+La realisation SQL ne se limite pas a la creation des tables. Les declencheurs et la procedure transactionnelle mettent en oeuvre les principales regles de coherence du domaine : stock non negatif, reception plafonnee a la commande et paiements ne depassant pas le montant facture. Les scripts separent le schema, les regles automatisees, les donnees de test, les rapports et l'administration afin de faciliter leur execution et leur maintenance.

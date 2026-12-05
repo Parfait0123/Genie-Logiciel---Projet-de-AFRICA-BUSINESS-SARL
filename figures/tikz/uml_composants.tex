@@ -1,0 +1,35 @@
+\begin{tikzpicture}[diagramme,scale=1.00,transform shape]
+  \tikzset{
+    composant/.style={draw=navy,fill=pale,rounded corners=3pt,line width=0.9pt,minimum width=4.2cm,minimum height=1.7cm,align=center,text width=3.8cm},
+    base/.style={draw=teal,fill=paleteal,rounded corners=3pt,line width=1pt,minimum width=6.2cm,minimum height=1.8cm,align=center},
+    dep/.style={draw=steel,dashed,line width=0.85pt,-{Latex[length=2mm]}}
+  }
+  \node[composant,minimum width=6.5cm,minimum height=1.65cm,text width=6.0cm] (interface) at (13,12.8) {\textbf{<<component>>}\\[2pt]\sffamily\bfseries Interface utilisateur\\\scriptsize Ecrans de saisie, consultation et navigation};
+
+  \node[composant] (clients) at (3.8,7.7) {\textbf{<<component>>}\\[2pt]\sffamily\bfseries Gestion des clients\\\scriptsize Fiches, recherche, historique};
+  \node[composant] (ventes) at (8.4,7.7) {\textbf{<<component>>}\\[2pt]\sffamily\bfseries Gestion des ventes\\\scriptsize Panier, validation, totaux};
+  \node[composant] (stocks) at (13.0,7.7) {\textbf{<<component>>}\\[2pt]\sffamily\bfseries Gestion des stocks\\\scriptsize Disponibilites, mouvements};
+  \node[composant] (facturation) at (17.6,7.7) {\textbf{<<component>>}\\[2pt]\sffamily\bfseries Facturation\\\scriptsize Emission et suivi des factures};
+  \node[composant] (compta) at (22.2,7.7) {\textbf{<<component>>}\\[2pt]\sffamily\bfseries Comptabilite\\\scriptsize Paiements et reglements};
+
+  \node[base] (database) at (13,2.4) {\textbf{<<component>>}\\[3pt]\sffamily\bfseries Base de donnees MySQL\\\scriptsize Persistance relationnelle, contraintes d'integrite, vues et procedures stockees};
+
+  % L'interface consomme les services metier.
+  \draw[dep] (interface.south west) -- (clients.north);
+  \draw[dep] (interface.south) -- (ventes.north);
+  \draw[dep] (interface.south) -- (stocks.north);
+  \draw[dep] (interface.south) -- (facturation.north);
+  \draw[dep] (interface.south east) -- (compta.north);
+
+  % Les modules metier accedent au stockage centralise.
+  \draw[dep] (clients.south) to[out=-90,in=155] node[left,font=\scriptsize,fill=white] {CRUD} (database.west);
+  \draw[dep] (ventes.south) -- node[left,font=\scriptsize,fill=white] {transactions} (database.north west);
+  \draw[dep] (stocks.south) -- node[right,font=\scriptsize,fill=white] {quantites} (database.north);
+  \draw[dep] (facturation.south) to[out=-90,in=25] node[right,font=\scriptsize,fill=white] {documents} (database.east);
+  \draw[dep] (compta.south) to[out=-90,in=0] node[right,font=\scriptsize,fill=white] {reglements} (database.east);
+
+  % Les interactions metier sont portees par les services ; les dependances
+  % techniques vers le stockage central sont explicitees par les fleches ci-dessus.
+
+  \node[noteuml,text width=21.8cm,anchor=north west] at (2.0,0.95) {Le sujet impose sept composants. Les fonctions Achats et Ressources humaines sont rattachees aux modules de gestion et aux donnees correspondantes dans le perimetre de l'application, sans ajouter de composants obligatoires a ce diagramme.};
+\end{tikzpicture}

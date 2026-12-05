@@ -1,0 +1,144 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\definecolor{unstimPrimary}{RGB}{0,51,102}
+\definecolor{unstimAccent}{RGB}{212,175,55}
+\definecolor{unstimGray}{RGB}{60,60,60}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[white] (current page.south west) rectangle (current page.north east);
+
+  % Motif graphique discret, repris du modele de page de garde fourni.
+  \begin{scope}
+    \foreach \i in {0,0.5,...,6} {
+      \draw[unstimPrimary,opacity=0.025+0.012*\i,line width=0.12pt+0.055pt*\i]
+        ([xshift={-22cm+1.5cm*\i},yshift=0.7cm]current page.south east)
+        .. controls ([xshift={-14cm+1cm*\i},yshift={0.8cm+0.3cm*\i}]current page.south east)
+        and ([xshift={-5cm-0.2cm*\i},yshift={6cm+0.4cm*\i}]current page.south east)
+        .. ([yshift={10cm-0.5cm*\i}]current page.south east);
+    }
+    \foreach \i in {0,0.4,...,4} {
+      \draw[unstimAccent,opacity=0.05+0.018*\i,line width=0.12pt+0.08pt*\i]
+        ([xshift={-18cm+1.2cm*\i},yshift=0.5cm]current page.south east)
+        .. controls ([xshift={-10cm+1cm*\i},yshift={3cm+0.4cm*\i}]current page.south east)
+        and ([xshift={-2cm-0.1cm*\i},yshift={9cm+0.3cm*\i}]current page.south east)
+        .. ([yshift={14cm-0.4cm*\i}]current page.south east);
+    }
+    \foreach \i in {0,0.5,...,6} {
+      \draw[unstimPrimary,opacity=0.035+0.012*\i,line width=0.1pt+0.07pt*\i]
+        ([xshift={-21cm+1.2cm*\i},yshift=0.8cm]current page.south east)
+        .. controls ([xshift={-16cm+1cm*\i},yshift={2cm+0.5cm*\i}]current page.south east)
+        and ([xshift={-10cm-0.5cm*\i},yshift={10cm+0.7cm*\i}]current page.south east)
+        .. ([xshift=0pt,yshift={15cm-0.8cm*\i}]current page.south east);
+    }
+  \end{scope}
+
+  % Filet dore de la composition.
+  \draw[unstimAccent,line width=1.35pt,opacity=0.72]
+    ([xshift=-15cm,yshift=1cm]current page.south east)
+    .. controls ([xshift=-7cm,yshift=5cm]current page.south east)
+    and ([xshift=-1cm,yshift=11cm]current page.south east)
+    .. ([yshift=17cm]current page.south east);
+  \foreach \p in {0.25,0.5,0.75} {
+    \path ([xshift=-15cm,yshift=1cm]current page.south east)
+      .. controls ([xshift=-7cm,yshift=5cm]current page.south east)
+      and ([xshift=-1cm,yshift=11cm]current page.south east)
+      .. ([yshift=17cm]current page.south east)
+      node[pos=\p,circle,fill=white,draw=unstimAccent,line width=0.6pt,inner sep=1.1pt] {};
+  }
+  \draw[unstimAccent,line width=0.9pt,opacity=0.65]
+    ([yshift=8cm]current page.south east)
+    .. controls ([xshift=-4cm,yshift=4cm]current page.south east)
+    and ([xshift=-10cm,yshift=0.6cm]current page.south east)
+    .. ([xshift=-14cm]current page.south east);
+
+  % Logos et identite institutionnelle.
+  \node[anchor=north west,inner sep=0]
+    at ([xshift=0.75cm,yshift=-0.85cm]current page.north west)
+    {\includegraphics[height=2.55cm,keepaspectratio]{figures/logos/logo_unstim.png}};
+  \node[anchor=north west,font=\bfseries\large\color{unstimPrimary}]
+    at ([xshift=3.35cm,yshift=-1.00cm]current page.north west) {\textsc{UNSTIM}};
+  \node[anchor=north west,font=\fontsize{10}{12}\selectfont\color{unstimGray},text width=6.35cm]
+    at ([xshift=3.35cm,yshift=-1.72cm]current page.north west)
+    {Université Nationale des Sciences,\\
+Technologies, Ingénierie et\\
+Mathématiques};
+
+  \node[anchor=north east,inner sep=0]
+    at ([xshift=-0.75cm,yshift=-0.85cm]current page.north east)
+    {\includegraphics[height=2.55cm,keepaspectratio]{figures/logos/logo_ensgmm.png}};
+  \node[anchor=north east,font=\bfseries\large\color{unstimPrimary}]
+    at ([xshift=-3.35cm,yshift=-1.00cm]current page.north east) {\textsc{ENSGMM}};
+  \node[anchor=north east,font=\fontsize{10}{12}\selectfont\color{unstimGray},text width=6.35cm,align=right]
+    at ([xshift=-3.35cm,yshift=-1.72cm]current page.north east)
+    {École Nationale Supérieure de\\
+Génie Mathématique et Modélisation};
+
+  % Intitule academique.
+  \node[anchor=north,align=center,font=\fontsize{15}{19}\selectfont\bfseries\color{unstimPrimary}]
+    at ([yshift=-5.2cm]current page.north)
+    {PROJET DE CONCEPTION ET DE RÉALISATION};
+
+  % Cartouche principal, conforme a la composition du modele fourni.
+  \fill[black!13,rounded corners=10pt]
+    ([xshift=1.7cm,yshift=-6.55cm]current page.north west)
+    rectangle ([xshift=-1.3cm,yshift=-12.45cm]current page.north east);
+  \filldraw[white,draw=unstimPrimary!22,line width=0.55pt]
+    ([xshift=1.5cm,yshift=-6.3cm]current page.north west)
+    [rounded corners=10pt] --
+    ([xshift=-1.5cm,yshift=-6.3cm]current page.north east) --
+    ([xshift=-1.5cm,yshift=-11.05cm]current page.north east) --
+    ([xshift=-2.7cm,yshift=-12.25cm]current page.north east)
+    [rounded corners=10pt] --
+    ([xshift=1.5cm,yshift=-12.25cm]current page.north west) -- cycle;
+  \shade[left color=gray!8,right color=gray!28,shading angle=45,draw=unstimPrimary!25]
+    ([xshift=-1.5cm,yshift=-11.05cm]current page.north east) --
+    ([xshift=-2.7cm,yshift=-12.25cm]current page.north east) --
+    ([xshift=-2.7cm,yshift=-11.05cm]current page.north east) -- cycle;
+  \fill[black!14]
+    ([xshift=-1.5cm,yshift=-11.05cm]current page.north east) --
+    ([xshift=-2.7cm,yshift=-12.25cm]current page.north east) --
+    ([xshift=-1.9cm,yshift=-11.35cm]current page.north east) -- cycle;
+
+  \node[anchor=north,align=center,font=\large\itshape\bfseries\color{unstimGray}]
+    at ([yshift=-6.85cm]current page.north) {Rapport de conception et de réalisation};
+  \node[anchor=north,align=center,text width=16cm,font=\fontsize{21}{26}\selectfont\bfseries\color{unstimPrimary}]
+    at ([yshift=-7.85cm]current page.north) {Système informatisé de gestion commerciale};
+  \node[anchor=north,align=center,font=\fontsize{18}{22}\selectfont\color{unstimPrimary}]
+    at ([yshift=-9.05cm]current page.north) {\textsc{AFRICA BUSINESS SARL}};
+  \draw[unstimAccent,line width=1.4pt]
+    ([xshift=-3cm,yshift=-9.85cm]current page.north) --
+    node[midway,fill=white,inner sep=1pt,circle,draw=unstimAccent,line width=0.6pt] {}
+    ([xshift=3cm,yshift=-9.85cm]current page.north);
+  \node[anchor=north,align=center,text width=14.8cm,font=\small\color{unstimGray}]
+    at ([yshift=-10.35cm]current page.north)
+    {Analyse fonctionnelle -- modélisation UML -- modèles de données -- base MySQL};
+
+  % Formation, auteur unique et enseignant.
+  \node[anchor=north,align=center,font=\small\color{unstimGray}]
+    at ([yshift=-13.35cm]current page.north) {Formation};
+  \node[anchor=north,align=center,font=\bfseries\large\color{unstimPrimary}]
+    at ([yshift=-13.90cm]current page.north)
+    {Ingénieur 1 -- Génie Mathématique et Modélisation};
+
+  \node[anchor=north,align=center,font=\small\color{unstimGray}]
+    at ([yshift=-15.05cm]current page.north) {Travail réalisé par};
+  \node[anchor=north,align=center,font=\bfseries\Large\color{unstimPrimary}]
+    at ([yshift=-15.65cm]current page.north) {BOTCHI Parfait};
+
+  \draw[unstimAccent,line width=0.9pt]
+    ([xshift=-2.5cm,yshift=-16.55cm]current page.north) --
+    ([xshift=2.5cm,yshift=-16.55cm]current page.north);
+  \node[anchor=north,align=center,font=\small\color{unstimGray}]
+    at ([yshift=-17.10cm]current page.north) {Enseignant};
+  \node[anchor=north,align=center,font=\bfseries\large\color{unstimPrimary}]
+    at ([yshift=-17.75cm]current page.north) {Dr CAPOCHICHI Gilbert Médart};
+
+  % Pied de page.
+  \foreach \i in {0,...,10} {
+    \fill[unstimPrimary,opacity=0.28-0.022*\i]
+      ([xshift={2cm+1.55cm*\i},yshift=1.05cm]current page.south west) circle (1.25pt);
+  }
+  \node[anchor=south,align=center,font=\normalsize\color{unstimGray}]
+    at ([yshift=1.45cm]current page.south)
+    {Année universitaire : 2026--2027};
+\end{tikzpicture}
+\end{titlepage}

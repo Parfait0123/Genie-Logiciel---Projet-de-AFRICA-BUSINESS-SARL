@@ -1,0 +1,16 @@
+COMMANDES WINDOWS (PowerShell ou Invite de commandes)
+
+1) Sauvegarde complete :
+   mysqldump.exe --host=localhost --user=root --password --single-transaction --routines --triggers --events --hex-blob --default-character-set=utf8mb4 africa_business --result-file="africa_business_backup.sql"
+
+2) Creation propre de la base de test (dans mysql.exe) :
+   DROP DATABASE IF EXISTS africa_business_test;
+   CREATE DATABASE africa_business_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   exit
+
+3) Restauration dans la base de test :
+   mysql.exe --host=localhost --user=root --password africa_business_test < africa_business_backup.sql
+
+Attention : l'etape 2 supprime l'ancienne base africa_business_test si elle existe.
+Le parametre --password sans valeur demande le mot de passe de maniere interactive.
+Ne pas inscrire le mot de passe dans un fichier de commandes ni dans l'historique du terminal.

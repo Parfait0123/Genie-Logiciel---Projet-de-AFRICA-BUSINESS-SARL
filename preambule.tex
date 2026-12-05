@@ -1,0 +1,211 @@
+% --------------------------------------------------------------------
+% Identite graphique - AFRICA BUSINESS SARL
+% Typographie Palatino (mathpazo), composition sobre et diagrammes TikZ.
+% --------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\linespread{1.045}
+\usepackage[a4paper,inner=2.85cm,outer=2.35cm,top=2.65cm,bottom=2.7cm,headheight=22pt,headsep=20pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,longtable,tabularx,multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,calc,fit,backgrounds,matrix,decorations.pathreplacing,shadings}
+
+% Palette : bleu encre, bleu ardoise et vert canard. Aucun rouge.
+\definecolor{ink}{HTML}{24364B}
+\definecolor{navy}{HTML}{294A67}
+\definecolor{teal}{HTML}{2F7778}
+\definecolor{steel}{HTML}{62798D}
+\definecolor{linegray}{HTML}{C8D2DB}
+\definecolor{pale}{HTML}{EEF2F5}
+\definecolor{paleteal}{HTML}{E8F1F0}
+\definecolor{palesand}{HTML}{F4F1E9}
+\definecolor{rowalt}{HTML}{F4F7F9}
+\definecolor{codebg}{HTML}{F5F7F9}
+\definecolor{codegreen}{HTML}{42766F}
+\definecolor{white}{HTML}{FFFFFF}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=teal,
+  citecolor=navy,
+  pdftitle={Conception et mise en place d'un dispositif de gestion - AFRICA BUSINESS SARL},
+  pdfauthor={BOTCHI Parfait},
+  pdfsubject={Analyse fonctionnelle, modelisation UML et base de donnees MySQL},
+  pdfcreator={LaTeX}
+}
+
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{label=\textbullet,leftmargin=1.45em,itemsep=2.5pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+\arrayrulecolor{linegray}
+\captionsetup{font=small,labelfont={bf,color=navy},textfont=it,skip=7pt}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{8pt}
+
+% Titres : contraste typographique, espaces constants et palette froide.
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{ink}}
+  {\filleft\large\sffamily\color{teal}\chaptertitlename\;\thechapter}
+  {0.6ex}
+  {\titlerule[0.8pt]\vspace{1.15ex}\huge}
+  [\vspace{0.8ex}{\color{teal}\rule{\textwidth}{0.5pt}}]
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{steel}}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titlespacing*{\section}{0pt}{18pt}{7pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+
+% En-tetes discrets et foliotage.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{navy}AFRICA BUSINESS SARL}
+\fancyhead[R]{\small\itshape\color{steel}\nouppercase{\leftmark}}
+\fancyfoot[L]{\footnotesize\color{steel}Rapport de conception et de realisation}
+\fancyfoot[R]{\footnotesize\sffamily\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[L]{\footnotesize\color{steel}Rapport de conception et de realisation}
+  \fancyfoot[R]{\footnotesize\sffamily\bfseries\color{navy}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% Code source : fond froid, accents bleus et commentaires verts.
+\lstdefinestyle{sqlstyle}{
+  language=SQL,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{navy},
+  commentstyle=\itshape\color{codegreen},
+  stringstyle=\color{steel},
+  numbers=left,
+  numberstyle=\tiny\color{steel},
+  stepnumber=1,
+  numbersep=8pt,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{linegray},
+  framerule=0.4pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  columns=fullflexible,
+  keepspaces=true
+}
+\lstset{style=sqlstyle}
+
+% Styles partages des diagrammes.
+\tikzset{
+  diagramme/.style={font=\small,>=Latex,line cap=round,line join=round},
+  lien/.style={draw=steel,line width=0.65pt,-{Latex[length=2mm]}},
+  association/.style={draw=steel,line width=0.65pt},
+  umlboite/.style={draw=navy,fill=white,rounded corners=2pt,line width=0.8pt,inner sep=4pt,align=left},
+  entite/.style={draw=teal,fill=paleteal,rounded corners=2pt,line width=0.8pt,inner sep=4pt,align=left},
+  tableuml/.style={draw=navy,fill=white,rounded corners=2pt,line width=0.7pt,inner sep=3pt,align=left},
+  activite/.style={draw=navy,fill=pale,rounded corners=3pt,line width=0.8pt,text width=5.2cm,minimum height=0.78cm,align=center,inner sep=5pt},
+  decision/.style={diamond,aspect=2.15,draw=teal,fill=paleteal,line width=0.9pt,text width=2.8cm,align=center,inner sep=1.5pt},
+  debutfin/.style={ellipse,draw=teal,fill=paleteal,line width=1pt,minimum width=2.45cm,minimum height=0.65cm,align=center},
+  noteuml/.style={draw=linegray,fill=palesand,rounded corners=2pt,inner sep=4pt,align=left,font=\scriptsize}
+}
+
+\newcommand{\Code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Champ}[1]{\textbf{#1}}
+\newcommand{\RGS}[1]{\textsf{\small\color{teal}#1}}
+\newcommand{\NomProjet}{AFRICA BUSINESS SARL}
+\newcommand{\NoteHypothese}[1]{%
+  \par\medskip\noindent\colorbox{palesand}{\parbox{0.965\linewidth}{\small\textbf{Hypothese de conception.} #1}}\par\medskip}
+
+% Diagrammes dessinés en TikZ et intégrés directement au document.
+% Les versions paysage occupent une page A4 tournée pour préserver la lisibilite.
+\newcommand{\LienDiagramme}[1]{%
+  \href{#1}{\textsf{\color{teal}Ouvrir dans Lucidchart}}%
+}
+\newcommand{\LienDiagrammeCourt}[1]{%
+  \href{#1}{\textsf{\color{teal}Ouvrir}}%
+}
+\newcommand{\LienDiagrammeEtiquette}[2]{%
+  \href{#1}{\textsf{\color{teal}#2}}%
+}
+\newcommand{\LienDeuxDiagrammes}[2]{%
+  \LienDiagrammeEtiquette{#1}{Ventes}\enspace{\color{steel}/}\enspace
+  \LienDiagrammeEtiquette{#2}{Achats}%
+}
+\newcommand{\LegendeDiagramme}[2]{%
+  \if\relax\detokenize{#1}\relax\else
+    \par\vspace{0.12cm}{\footnotesize\itshape\color{steel}#1}\fi
+  \par\vspace{0.08cm}{\footnotesize #2}%
+}
+\newcommand{\DiagrammePaysageTikZ}[5]{%
+  \clearpage
+  \begin{landscape}
+    \thispagestyle{fancy}
+    \begin{center}
+      \input{#2}\par\vspace{0.30cm}
+      \captionof{figure}{#1}\label{#3}
+      \LegendeDiagramme{#4}{#5}
+    \end{center}
+  \end{landscape}
+  \clearpage
+}
+\newcommand{\DiagrammePortraitTikZ}[5]{%
+  \clearpage
+  \thispagestyle{fancy}
+  \begin{center}
+    \input{#2}\par\vspace{0.22cm}
+    \captionof{figure}{#1}\label{#3}
+    \LegendeDiagramme{#4}{#5}
+  \end{center}
+  \clearpage
+}
+
+% Cartes reutilisables dans les diagrammes UML et relationnels.
+\newcommand{\UMLClassCard}[5]{%
+  \node[draw=navy,fill=white,rounded corners=2pt,line width=0.75pt,inner sep=4pt,align=left] (#1) at #2 {%
+    \begin{minipage}{6.0cm}
+      {\sffamily\bfseries\color{navy}#3}\par\vspace{1pt}
+      {\color{linegray}\rule{5.95cm}{0.35pt}}\par\vspace{2pt}
+      {\scriptsize #4}\par\vspace{1pt}
+      {\scriptsize\color{teal}#5}
+    \end{minipage}};
+}
+\newcommand{\McdCard}[4]{%
+  \node[draw=teal,fill=paleteal,rounded corners=2pt,line width=0.75pt,inner sep=4pt,align=left] (#1) at #2 {%
+    \begin{minipage}{5.8cm}
+      {\sffamily\bfseries\color{teal}#3}\par\vspace{1pt}
+      {\color{linegray}\rule{5.75cm}{0.35pt}}\par\vspace{2pt}
+      {\footnotesize #4}
+    \end{minipage}};
+}
+\newcommand{\RelationCard}[4]{%
+  \node[draw=navy,fill=white,rounded corners=2pt,line width=0.65pt,inner sep=3.5pt,align=left] (#1) at #2 {%
+    \begin{minipage}{5.95cm}
+      {\sffamily\bfseries\footnotesize\color{navy}\ttfamily #3}\par\vspace{1.5pt}
+      {\color{linegray}\rule{5.9cm}{0.3pt}}\par\vspace{1.5pt}
+      {\scriptsize\ttfamily #4}
+    \end{minipage}};
+}

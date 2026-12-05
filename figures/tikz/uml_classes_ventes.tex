@@ -1,0 +1,23 @@
+\begin{tikzpicture}[diagramme,scale=0.96,transform shape]
+  % Vue metier : cycle de vente et facturation.
+  \UMLClassCard{client}{(4.2,12)}{Client}{idClient, codeClient, typeClient\\nom / raisonSociale, telephone}{rechercher(), modifier()}
+  \UMLClassCard{employe}{(4.2,9)}{Employe}{idEmploye, matricule\\nom, fonction, service}{consulterDossier()}
+  \UMLClassCard{produit}{(4.2,6)}{Produit}{idProduit, reference\\designation, prixVente}{consulterDisponibilite()}
+
+  \UMLClassCard{vente}{(13.1,12)}{Vente}{idVente, numero, date, statut\\montantTotal}{calculerTotal(), valider()}
+  \UMLClassCard{lignevente}{(13.1,9)}{LigneVente}{idLigneVente, quantite\\prixUnitaire, remiseLigne}{calculerMontant()}
+
+  \UMLClassCard{facture}{(22.0,12)}{Facture}{idFacture, numero, dateEmission\\montantTotal}{emettre(), consulterSituation()}
+  \UMLClassCard{paiement}{(22.0,9)}{Paiement}{idPaiement, date, montant\\modePaiement, reference}{enregistrer(), verifierMontant()}
+
+  \draw[association] (client.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt] {0..* : 1} (vente.west);
+  \draw[association,dashed] (employe.north east) to[out=20,in=230] node[above,font=\scriptsize,fill=white,inner sep=1pt] {commercial} (vente.south west);
+  % Composition : les lignes de vente n'existent pas independamment de leur vente.
+  \draw[fill=steel,draw=steel] (vente.south) -- ++(0.13,-0.13) -- ++(-0.13,-0.13) -- ++(-0.13,0.13) -- cycle;
+  \draw[association] (13.1,10.44) -- node[right=3.1cm,font=\scriptsize,fill=white,inner sep=1.5pt] {1 : 1..*} (lignevente.north);
+  \draw[association] (produit.north east) to[out=35,in=210] node[below,font=\scriptsize,fill=white,inner sep=1pt] {0..* : 1} (lignevente.south west);
+  \draw[association] (vente.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt] {1 : 0..1} (facture.west);
+  \draw[association] (facture.south) -- node[right,font=\scriptsize,fill=white,inner sep=1pt] {1 : 0..*} (paiement.north);
+
+  \node[noteuml,text width=22cm,anchor=north west] at (0.9,3.55) {Les lignes de vente conservent la quantite et le prix applique au moment de la transaction. Une vente en brouillon peut ne pas encore avoir de facture ; sa validation en genere une unique. Celle-ci peut recevoir plusieurs paiements.};
+\end{tikzpicture}

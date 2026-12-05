@@ -1,0 +1,28 @@
+\begin{tikzpicture}[diagramme,scale=0.97,transform shape]
+  % Planche 2 : relations transactionnelles et logistiques.
+  \RelationCard{client}{(4.2,12)}{CLIENT}{PK id\_client ; UQ code\_client ; type\_client ; nom ; raison\_sociale}
+  \RelationCard{employe}{(4.2,9)}{EMPLOYE}{PK id\_employe ; UQ matricule ; nom ; fonction ; FK id\_service}
+  \RelationCard{fournisseur}{(4.2,6)}{FOURNISSEUR}{PK id\_fournisseur ; UQ code\_fournisseur ; raison\_sociale}
+  \RelationCard{produit}{(4.2,3)}{PRODUIT}{PK id\_produit ; UQ reference ; designation ; FK id\_categorie ; prix\_vente}
+
+  \RelationCard{vente}{(13.1,12)}{VENTE}{PK id\_vente ; UQ numero\_vente ; FK id\_client ; FK id\_commercial ; date\_vente ; statut ; montant\_total}
+  \RelationCard{lignevente}{(13.1,9)}{LIGNE\_VENTE}{PK id\_ligne\_vente ; FK id\_vente ; FK id\_produit ; quantite ; prix\_unitaire ; remise\_ligne}
+  \RelationCard{commande}{(13.1,6)}{COMMANDE\_FOURNISSEUR}{PK id\_commande ; UQ numero\_commande ; FK id\_fournisseur ; FK id\_agent\_achat ; date ; statut}
+  \RelationCard{lignecommande}{(13.1,3)}{LIGNE\_COMMANDE}{PK id\_ligne\_commande ; FK id\_commande ; FK id\_produit ; quantite\_commandee ; quantite\_recue}
+
+  \RelationCard{facture}{(22,12)}{FACTURE}{PK id\_facture ; UQ numero\_facture ; UQ/FK id\_vente ; date\_emission ; montant\_total}
+  \RelationCard{paiement}{(22,9)}{PAIEMENT}{PK id\_paiement ; FK id\_facture ; FK id\_comptable ; date\_paiement ; montant ; mode\_paiement}
+  \RelationCard{reception}{(22,6)}{RECEPTION}{PK id\_reception ; UQ numero\_reception ; FK id\_commande ; FK id\_magasinier ; date\_reception}
+  \RelationCard{lignereception}{(22,3)}{LIGNE\_RECEPTION}{PK id\_ligne\_reception ; FK id\_reception ; FK id\_ligne\_commande ; UQ (id\_reception,id\_ligne\_commande) ; quantite\_recue}
+
+  \draw[association] (client.east) -- node[above,font=\scriptsize,fill=white] {1:N} (vente.west);
+  \draw[association] (vente.south) -- node[right,font=\scriptsize,fill=white] {1:N} (lignevente.north);
+  \draw[association] (vente.east) -- node[above,font=\scriptsize,fill=white] {1:0..1} (facture.west);
+  \draw[association] (facture.south) -- node[right,font=\scriptsize,fill=white] {1:N} (paiement.north);
+  \draw[association] (fournisseur.east) -- node[above,font=\scriptsize,fill=white] {1:N} (commande.west);
+  \draw[association] (commande.south) -- node[right,font=\scriptsize,fill=white] {1:N} (lignecommande.north);
+  \draw[association] (commande.east) -- node[above,font=\scriptsize,fill=white] {1:N} (reception.west);
+  \draw[association] (reception.south) -- node[right,font=\scriptsize,fill=white] {1:N} (lignereception.north);
+
+  \node[noteuml,text width=22cm,anchor=south west] at (0.8,0.15) {Les references Produit et Employe sont portees par les cles etrangeres de LIGNE\_VENTE, LIGNE\_COMMANDE et des transactions. La table LIGNE\_RECEPTION reference a la fois sa reception et la ligne de commande receptionnee.};
+\end{tikzpicture}

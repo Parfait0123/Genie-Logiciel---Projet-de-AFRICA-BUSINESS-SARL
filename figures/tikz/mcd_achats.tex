@@ -1,0 +1,20 @@
+\begin{tikzpicture}[diagramme,scale=0.96,transform shape]
+  % MCD : commande fournisseur, details de commande et reception.
+  \McdCard{fournisseur}{(3.9,12)}{FOURNISSEUR}{\underline{idFournisseur}, codeFournisseur, raisonSociale, contact, telephone}
+  \McdCard{employe}{(3.9,9)}{EMPLOYE}{\underline{idEmploye}, matricule, nom, prenoms, fonction}
+  \McdCard{produit}{(3.9,6)}{PRODUIT}{\underline{idProduit}, reference, designation, prixAchatReference}
+  \McdCard{commande}{(13.0,12)}{COMMANDE\_FOURNISSEUR}{\underline{idCommande}, numeroCommande, dateCommande, statut}
+  \McdCard{lignecommande}{(13.0,9)}{LIGNE\_COMMANDE}{\underline{idLigneCommande}, quantiteCommandee, quantiteRecue, prixAchat}
+  \McdCard{reception}{(22.1,12)}{RECEPTION}{\underline{idReception}, numeroReception, dateReception, bonLivraison}
+  \McdCard{lignereception}{(22.1,9)}{LIGNE\_RECEPTION}{\underline{idLigneReception}, quantiteRecue}
+
+  \draw[association] (fournisseur.east) -- node[above,font=\scriptsize,fill=white] {ADRESSER 0:N / 1:1} (commande.west);
+  \draw[association,dashed] (employe.north east) to[out=20,in=230] node[above,font=\scriptsize,fill=white] {PREPARER} (commande.south west);
+  \draw[association] (commande.south) -- node[right,font=\scriptsize,fill=white] {COMPOSER 1:N} (lignecommande.north);
+  \draw[association] (produit.north east) to[out=35,in=210] node[below,font=\scriptsize,fill=white] {PORTER\_SUR 0:N / 1:1} (lignecommande.south west);
+  \draw[association] (commande.east) -- node[above,font=\scriptsize,fill=white] {DONNER LIEU 0:N} (reception.west);
+  \draw[association] (reception.south) -- node[right,font=\scriptsize,fill=white] {DETAIL 1:N} (lignereception.north);
+  \draw[association] (lignecommande.east) -- node[above,font=\scriptsize,fill=white] {RECEVOIR 0:N} (lignereception.west);
+
+  \node[noteuml,text width=22cm,anchor=north west] at (0.8,3.55) {La reception est enregistree separement de la commande. Une ligne de commande peut etre receptionnee en plusieurs fois ; seules les quantites effectivement recues augmentent le stock.};
+\end{tikzpicture}

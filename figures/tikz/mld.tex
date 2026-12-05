@@ -1,0 +1,23 @@
+\begin{tikzpicture}[diagramme,scale=0.97,transform shape]
+  % Planche 1 : relations de reference et catalogue.
+  \RelationCard{service}{(4.2,12)}{SERVICE}{PK id\_service ; UQ code\_service ; libelle ; description}
+  \RelationCard{employe}{(4.2,9)}{EMPLOYE}{PK id\_employe ; UQ matricule ; nom ; prenoms ; fonction ; FK id\_service}
+  \RelationCard{utilisateur}{(4.2,6)}{UTILISATEUR}{PK id\_utilisateur ; FK/UQ id\_employe ; UQ identifiant ; mot\_de\_passe\_hash ; actif}
+
+  \RelationCard{categorie}{(13.1,12)}{CATEGORIE}{PK id\_categorie ; UQ libelle ; description}
+  \RelationCard{produit}{(13.1,9)}{PRODUIT}{PK id\_produit ; UQ reference ; designation ; FK id\_categorie ; prix\_vente ; seuil\_alerte}
+  \RelationCard{stock}{(13.1,6)}{STOCK}{PK/FK id\_produit ; quantite\_disponible ; derniere\_maj}
+  \RelationCard{mouvement}{(13.1,3)}{MOUVEMENT\_STOCK}{PK id\_mouvement ; FK id\_produit ; FK id\_employe ; type\_mouvement ; quantite ; date\_mouvement}
+
+  \RelationCard{client}{(22,12)}{CLIENT}{PK id\_client ; UQ code\_client ; type\_client ; nom ; prenoms ; raison\_sociale}
+  \RelationCard{fournisseur}{(22,9)}{FOURNISSEUR}{PK id\_fournisseur ; UQ code\_fournisseur ; raison\_sociale ; personne\_contact ; telephone}
+
+  \draw[association] (service.south) -- node[right,font=\scriptsize,fill=white] {1:N} (employe.north);
+  \draw[association] (employe.south) -- node[right,font=\scriptsize,fill=white] {1:0..1} (utilisateur.north);
+  \draw[association] (categorie.south) -- node[right,font=\scriptsize,fill=white] {1:N} (produit.north);
+  \draw[association] (produit.south) -- node[right,font=\scriptsize,fill=white] {1:1} (stock.north);
+  \draw[association] (produit.east) -- (18.0,9) -- (18.0,3) -- (mouvement.east);
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (18.35,6.0) {1:N};
+
+  \node[noteuml,text width=22cm,anchor=south west] at (0.8,0.15) {PK : cle primaire ; FK : cle etrangere ; UQ : contrainte d'unicite. Les relations CLIENT et FOURNISSEUR sont des tables de reference utilisees par les tables transactionnelles presentes dans la planche suivante.};
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\chapter*{Conclusion generale}
+\addcontentsline{toc}{chapter}{Conclusion generale}
+
+Le travail avait pour objectif de concevoir un dispositif informatise de gestion adapte aux activites d'AFRICA BUSINESS SARL. A partir du fonctionnement decrit dans le sujet, l'analyse a mis en evidence les limites d'une gestion reposant sur un cahier et des fichiers Excel : perte possible d'informations, suivi difficile du stock, enregistrement imparfait des ventes, facturation manuelle et manque de disponibilite des indicateurs de gestion.
+
+Le rapport a structure les besoins autour des six services de l'entreprise et d'un role technique d'administration. Les fonctionnalites ont ete organisees par domaine, puis traduites en regles de gestion concernant les clients, les employes, les produits, les ventes, les factures, les paiements, les fournisseurs, les commandes, les receptions et les stocks. La modelisation UML represente les acteurs, les structures, les interactions et les processus. Les diagrammes sont dessines en TikZ et integres au rapport ; leurs fichiers sources editables sont conserves dans le dossier figures/tikz.
+
+La conception de la base de donnees a conduit a un modele relationnel dans lequel les cles et contraintes maintiennent les liens entre les donnees. Les scripts MySQL mettent en place les tables, les vues, les declencheurs et une procedure transactionnelle de validation des ventes. Les requetes de gestion couvrent les dix etats demandes. Enfin, le volet d'administration propose des roles adaptes aux services, une politique de moindre privilege, une sauvegarde complete et une restauration dans une base de test.
+
+Le dossier constitue une base de conception et de realisation, mais plusieurs parametres doivent etre valides avec l'entreprise avant toute exploitation reelle : devise, fiscalite, politique de remise, numerotation officielle des documents, gestion des retours, duree de conservation, volumes, infrastructure et politique de securite. Les diagrammes UML et les modeles graphiques MCD, MLD et MPD sont integres au document. Une phase de tests sur un environnement separe devra preceder toute mise en production. 
+
+En perspective, le dispositif pourrait etre complete par une interface utilisateur, des tableaux de bord, des notifications de seuil de stock, une gestion des retours et avoirs, une gestion des garanties et une integration avec les moyens de paiement adoptes par l'entreprise.

@@ -1,0 +1,42 @@
+\begin{tikzpicture}[diagramme,scale=0.94,transform shape]
+  \tikzset{fleche/.style={draw=steel,line width=0.8pt,-{Latex[length=2mm]}},
+           tache/.style={activite,text width=5.7cm},
+           tacheSide/.style={activite,text width=4.4cm},
+           dec/.style={decision,text width=2.65cm}}
+  \node[debutfin] (start) at (0,0) {Debut};
+  \node[tache] (besoin) at (0,-1.35) {Identifier un besoin de reapprovisionnement};
+  \node[tache] (stock) at (0,-2.65) {Consulter les niveaux et seuils de stock};
+  \node[dec] (seuil) at (0,-4.35) {Seuil d'alerte atteint ?};
+  \node[tacheSide] (surveiller) at (5.0,-4.35) {Poursuivre la surveillance du stock};
+  \node[debutfin] (fin1) at (5.0,-5.75) {Fin};
+  \node[tache] (fournisseur) at (0,-6.05) {Identifier le fournisseur et preparer la commande};
+  \node[tache] (envoyer) at (0,-7.4) {Valider et transmettre la commande};
+  \node[tache] (recevoir) at (0,-8.75) {Recevoir les marchandises et le bon de livraison};
+  \node[tache] (controle) at (0,-10.1) {Compter les quantites et verifier la conformite};
+  \node[dec] (conforme) at (0,-11.8) {Livraison conforme ?};
+  \node[tacheSide] (reclamation) at (-5.0,-11.8) {Signaler l'ecart et demander une correction};
+  \node[tache] (enregistrer) at (0,-13.45) {Enregistrer les quantites effectivement recues};
+  \node[tache] (maj) at (0,-14.8) {Mettre a jour le stock et l'historique des mouvements};
+  \node[dec] (soldee) at (0,-16.5) {Commande entierement recue ?};
+  \node[tacheSide] (ouverte) at (-5.0,-16.5) {Maintenir la commande ouverte pour le solde};
+  \node[debutfin] (fin) at (0,-18.2) {Fin};
+
+  \draw[fleche] (start) -- (besoin);
+  \draw[fleche] (besoin) -- (stock);
+  \draw[fleche] (stock) -- (seuil);
+  \draw[fleche] (seuil.east) -- node[pos=0.55,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (surveiller.west);
+  \draw[fleche] (surveiller) -- (fin1);
+  \draw[fleche] (seuil.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (fournisseur.north);
+  \draw[fleche] (fournisseur) -- (envoyer);
+  \draw[fleche] (envoyer) -- (recevoir);
+  \draw[fleche] (recevoir) -- (controle);
+  \draw[fleche] (controle) -- (conforme);
+  \draw[fleche] (conforme.west) -- node[pos=0.55,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (reclamation.east);
+  \draw[fleche] (reclamation.north) |- (recevoir.west);
+  \draw[fleche] (conforme.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (enregistrer.north);
+  \draw[fleche] (enregistrer) -- (maj);
+  \draw[fleche] (maj) -- (soldee);
+  \draw[fleche] (soldee.west) -- node[pos=0.55,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (ouverte.east);
+  \draw[fleche] (ouverte.south) |- (fin.west);
+  \draw[fleche] (soldee.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (fin.north);
+\end{tikzpicture}

@@ -1,0 +1,26 @@
+\begin{tikzpicture}[diagramme,scale=0.96,transform shape]
+  % Vue metier : commande fournisseur et reception.
+  \UMLClassCard{fournisseur}{(4.2,12)}{Fournisseur}{idFournisseur, codeFournisseur\\raisonSociale, personneContact}{enregistrer(), modifier()}
+  \UMLClassCard{employe}{(4.2,9)}{Employe}{idEmploye, matricule\\nom, fonction, service}{consulterDossier()}
+  \UMLClassCard{produit}{(4.2,6)}{Produit}{idProduit, reference\\designation, prixAchatReference}{consulterDisponibilite()}
+
+  \UMLClassCard{commande}{(13.1,12)}{CommandeFournisseur}{idCommande, numero, date, statut}{creer(), envoyer(), suivre()}
+  \UMLClassCard{lignecommande}{(13.1,9)}{LigneCommande}{idLigneCommande, quantiteCommandee\\quantiteRecue, prixUnitaireAchat}{calculerReste()}
+
+  \UMLClassCard{reception}{(22.0,12)}{Reception}{idReception, numero, date\\referenceBonLivraison}{enregistrer(), cloturer()}
+  \UMLClassCard{lignereception}{(22.0,9)}{LigneReception}{idLigneReception, quantiteRecue}{controlerQuantite()}
+
+  \draw[association] (fournisseur.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt] {0..* : 1} (commande.west);
+  \draw[association,dashed] (employe.north east) to[out=20,in=230] node[above,font=\scriptsize,fill=white,inner sep=1pt] {agent des achats} (commande.south west);
+  % Composition : les lignes de commande dependent de leur commande.
+  \draw[fill=steel,draw=steel] (commande.south) -- ++(0.13,-0.13) -- ++(-0.13,-0.13) -- ++(-0.13,0.13) -- cycle;
+  \draw[association] (13.1,10.44) -- node[right=3.1cm,font=\scriptsize,fill=white,inner sep=1.5pt] {1 : 1..*} (lignecommande.north);
+  \draw[association] (produit.north east) to[out=35,in=210] node[below,font=\scriptsize,fill=white,inner sep=1pt] {0..* : 1} (lignecommande.south west);
+  \draw[association] (commande.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt] {1 : 0..*} (reception.west);
+  % Composition : les lignes de reception dependent de leur reception.
+  \draw[fill=steel,draw=steel] (22.0,10.7) -- ++(0.13,-0.13) -- ++(-0.13,-0.13) -- ++(-0.13,0.13) -- cycle;
+  \draw[association] (22.0,10.44) -- node[right=3.1cm,font=\scriptsize,fill=white,inner sep=1.5pt] {1 : 1..*} (lignereception.north);
+  \draw[association] (lignecommande.east) -- node[above,font=\scriptsize,fill=white,inner sep=1pt] {0..* : 1} (lignereception.west);
+
+  \node[noteuml,text width=22cm,anchor=north west] at (0.9,3.55) {Une commande est adressee a un fournisseur et comporte plusieurs produits. La reception est separee de la commande afin de permettre les livraisons partielles et le suivi des quantites effectivement recues.};
+\end{tikzpicture}

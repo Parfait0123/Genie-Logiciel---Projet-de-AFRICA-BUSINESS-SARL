@@ -1,0 +1,49 @@
+\begin{tikzpicture}[diagramme,scale=0.92,transform shape]
+  \tikzset{fleche/.style={draw=steel,line width=0.8pt,-{Latex[length=2mm]}},
+           tache/.style={activite,text width=5.8cm},
+           tacheSide/.style={activite,text width=4.4cm},
+           dec/.style={decision,text width=2.65cm}}
+  \node[debutfin] (start) at (0,0) {Debut};
+  \node[tache] (recherche) at (0,-1.4) {Rechercher la facture concernee};
+  \node[dec] (trouve) at (0,-3.2) {Facture trouvee ?};
+  \node[tacheSide] (absente) at (5.1,-3.2) {Signaler que la facture\\est introuvable};
+  \node[debutfin] (fin0) at (5.1,-4.7) {Fin};
+  \node[tache] (consulter) at (0,-4.9) {Consulter le montant facture et les paiements deja recus};
+  \node[dec] (soldee) at (0,-6.8) {Facture deja soldee ?};
+  \node[tacheSide] (deja) at (5.1,-6.8) {Informer le comptable :\\aucun solde restant};
+  \node[debutfin] (fin1) at (7.5,-8.3) {Fin};
+  \node[tache] (saisie) at (0,-8.6) {Saisir la date, le montant et le mode de paiement};
+  \node[dec] (positif) at (0,-10.4) {Montant strictement positif ?};
+  \node[tacheSide] (rejeter1) at (-5.1,-10.4) {Refuser un montant nul\\ou negatif};
+  \node[dec] (plafond) at (0,-12.5) {Montant inferieur ou egal au solde ?};
+  \node[tacheSide] (rejeter2) at (5.1,-12.5) {Refuser un paiement\\superieur au solde};
+  \node[tache] (enregistrer) at (0,-14.2) {Enregistrer le paiement dans une transaction};
+  \node[tache] (calculer) at (0,-15.7) {Recalculer le montant paye et le reste a payer};
+  \node[dec] (statut) at (0,-17.5) {Reste a payer nul ?};
+  \node[tacheSide] (partiel) at (-5.1,-17.5) {Calculer et afficher la situation\\partiellement payee};
+  \node[tacheSide] (paye) at (5.1,-17.5) {Calculer et afficher la situation\\payee};
+  \node[debutfin] (fin) at (0,-19.4) {Fin};
+
+  \draw[fleche] (start) -- (recherche);
+  \draw[fleche] (recherche) -- (trouve);
+  \draw[fleche] (trouve.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (absente.west);
+  \draw[fleche] (absente) -- (fin0);
+  \draw[fleche] (trouve.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (consulter.north);
+  \draw[fleche] (consulter) -- (soldee);
+  \draw[fleche] (soldee.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Oui} (deja.west);
+  \draw[fleche] (deja) -- (fin1);
+  \draw[fleche] (soldee.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Non} (saisie.north);
+  \draw[fleche] (saisie) -- (positif);
+  \draw[fleche] (positif.west) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (rejeter1.east);
+  \draw[fleche] (rejeter1.north) |- (saisie.west);
+  \draw[fleche] (positif.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (plafond.north);
+  \draw[fleche] (plafond.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (rejeter2.west);
+  \draw[fleche] (rejeter2.north) |- (saisie.east);
+  \draw[fleche] (plafond.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (enregistrer.north);
+  \draw[fleche] (enregistrer) -- (calculer);
+  \draw[fleche] (calculer) -- (statut);
+  \draw[fleche] (statut.west) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (partiel.east);
+  \draw[fleche] (statut.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Oui} (paye.west);
+  \draw[fleche] (partiel.south) |- (fin.west);
+  \draw[fleche] (paye.south) |- (fin.east);
+\end{tikzpicture}

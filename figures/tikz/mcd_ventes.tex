@@ -1,0 +1,19 @@
+\begin{tikzpicture}[diagramme,scale=0.96,transform shape]
+  % MCD : vente, detail de vente, facture et reglement.
+  \McdCard{client}{(3.9,12)}{CLIENT}{\underline{idClient}, codeClient, typeClient, nom / raisonSociale, telephone}
+  \McdCard{employe}{(3.9,9)}{EMPLOYE}{\underline{idEmploye}, matricule, nom, prenoms, fonction}
+  \McdCard{produit}{(3.9,6)}{PRODUIT}{\underline{idProduit}, reference, designation, prixVente}
+  \McdCard{vente}{(13.0,12)}{VENTE}{\underline{idVente}, numeroVente, dateVente, statut, montantTotal}
+  \McdCard{lignevente}{(13.0,9)}{LIGNE\_VENTE}{\underline{idLigneVente}, quantite, prixUnitaire, remiseLigne, montantLigne}
+  \McdCard{facture}{(22.1,12)}{FACTURE}{\underline{idFacture}, numeroFacture, dateEmission, montantTotal}
+  \McdCard{paiement}{(22.1,9)}{PAIEMENT}{\underline{idPaiement}, datePaiement, montant, modePaiement}
+
+  \draw[association] (client.east) -- node[above,font=\scriptsize,fill=white] {PASSER 0:N / 1:1} (vente.west);
+  \draw[association,dashed] (employe.north east) to[out=20,in=230] node[above,font=\scriptsize,fill=white] {ENREGISTRER} (vente.south west);
+  \draw[association] (vente.south) -- node[right,font=\scriptsize,fill=white] {COMPORTER 1:N} (lignevente.north);
+  \draw[association] (produit.north east) to[out=35,in=210] node[below,font=\scriptsize,fill=white] {CONCERNER 0:N / 1:1} (lignevente.south west);
+  \draw[association] (vente.east) -- node[above,font=\scriptsize,fill=white] {DONNER LIEU 1:0..1} (facture.west);
+  \draw[association] (facture.south) -- node[right,font=\scriptsize,fill=white] {REGLER 1:0..N} (paiement.north);
+
+  \node[noteuml,text width=22cm,anchor=north west] at (0.8,3.55) {La vente est associee a un client et a un commercial. La ligne de vente porte les quantites et les prix historiques ; la facture peut etre reglee en plusieurs versements.};
+\end{tikzpicture}

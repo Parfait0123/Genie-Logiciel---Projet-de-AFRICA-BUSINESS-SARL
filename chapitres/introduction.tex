@@ -1,0 +1,33 @@
+\chapter*{Introduction generale}
+\addcontentsline{toc}{chapter}{Introduction generale}
+
+La maitrise de l'information constitue un enjeu central pour une entreprise commerciale. Les donnees relatives aux clients, aux produits, aux ventes, aux fournisseurs, aux stocks et aux paiements doivent etre exactes, accessibles aux personnes habilitees et conservees de maniere coherente. Lorsque ces informations sont reparties entre des supports independants, leur mise a jour et leur exploitation deviennent plus difficiles.
+
+AFRICA BUSINESS SARL, specialisee dans la vente de materiel informatique et d'outils bureautiques, utilise actuellement un cahier et des fichiers Excel pour gerer ses activites. Le sujet signale plusieurs insuffisances : perte possible d'informations clients, suivi difficile des produits en stock, enregistrement imparfait des ventes, facturation manuelle, manque de visibilite sur les recettes et duplication de certaines donnees. Ces limites peuvent ralentir le travail quotidien et compliquer le pilotage de l'entreprise.
+
+La direction souhaite donc mettre en place une application numerique couvrant les principaux processus internes. Le present travail porte sur la conception du dispositif et sur la base de donnees qui doit soutenir son fonctionnement. Il ne pretend pas livrer une application complete avec interface graphique ; il etablit les fondations fonctionnelles, logiques et techniques necessaires a sa realisation.
+
+\section*{Objectif general}
+L'objectif general est de concevoir un dispositif informatise integre permettant de structurer et de fiabiliser la gestion des activites d'AFRICA BUSINESS SARL, depuis l'analyse des besoins jusqu'a la creation et a l'administration de la base de donnees.
+
+\section*{Objectifs specifiques}
+Les objectifs specifiques reprennent les attentes du sujet :
+\begin{enumerate}
+  \item analyser les besoins de l'entreprise et les difficultes de son fonctionnement actuel ;
+  \item identifier les futurs utilisateurs du dispositif et leurs responsabilites ;
+  \item definir les fonctionnalites et les interactions attendues ;
+  \item preparer les diagrammes UML utiles a la description du systeme ;
+  \item concevoir le modele conceptuel, logique et physique des donnees ;
+  \item creer les tables et leurs relations sous MySQL ;
+  \item realiser les operations d'insertion, de modification, de suppression et de consultation ;
+  \item ecrire les requetes necessaires a la production des etats de gestion ;
+  \item definir les comptes, les privileges et les procedures de sauvegarde et de restauration.
+\end{enumerate}
+
+\section*{Demarche adoptee}
+La demarche suit une progression descendante. L'etude de l'entreprise permet d'abord d'identifier les acteurs et les besoins. Les regles de gestion traduisent ensuite ces besoins en contraintes explicites. La modelisation UML decrit les fonctionnalites, les structures et les interactions. La conception des donnees conduit au MCD, au MLD puis au MPD. Enfin, les scripts SQL mettent en oeuvre le schema, les controles, les donnees de demonstration et les requetes de gestion. L'administration complete le dispositif en organisant les autorisations et la protection des donnees.
+
+\section*{Perimetre et limites}
+Le perimetre couvre les six services mentionnes dans le sujet : Direction generale, Commercial, Achats, Magasin, Comptabilite et Ressources humaines. Il couvre egalement l'administration technique de la base, necessaire au dernier livrable. Les clients et les fournisseurs sont des tiers enregistres dans le systeme ; le sujet ne demande pas de leur fournir un acces direct a l'application.
+
+Les choix de detail qui ne sont pas explicitement imposes par l'enonce sont signales comme hypotheses. Les montants du jeu de donnees SQL sont fictifs ; la devise, le regime fiscal, la gestion des retours, des avoirs et des garanties devront etre confirmes par l'entreprise avant une mise en production.

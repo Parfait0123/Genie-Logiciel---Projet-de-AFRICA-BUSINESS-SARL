@@ -1,0 +1,56 @@
+\begin{tikzpicture}[diagramme,scale=0.82,transform shape]
+  \def\xA{1.5}\def\xB{5.8}\def\xC{10.0}\def\xD{14.3}\def\xE{18.6}\def\xF{22.9}
+  \tikzset{participant/.style={draw=navy,fill=pale,rounded corners=2pt,minimum width=3.35cm,minimum height=0.85cm,align=center,font=\footnotesize\bfseries,text=ink},
+           msg/.style={draw=navy,line width=0.65pt,-{Latex[length=1.8mm]}},
+           retour/.style={draw=teal,line width=0.65pt,dashed,-{Latex[length=1.8mm]}},
+           msgtext/.style={font=\footnotesize,fill=white,inner sep=1.5pt,text=ink}}
+  \node[participant] at (\xA,7.4) {Commercial};
+  \node[participant] at (\xB,7.4) {Interface de vente};
+  \node[participant] at (\xC,7.4) {Service de vente};
+  \node[participant] at (\xD,7.4) {Base de donnees};
+  \node[participant] at (\xE,7.4) {Gestionnaire de compte};
+  \node[participant] at (\xF,7.4) {Service de facturation};
+  \foreach \x in {\xA,\xB,\xC,\xD,\xE,\xF}{
+    \draw[densely dashed,linegray,line width=0.65pt] (\x,6.95) -- (\x,-7.05);
+  }
+
+  % Controle d'authentification : branche nominale et issue alternative.
+  \draw[draw=teal,line width=0.75pt,rounded corners=2pt] (3.45,6.35) rectangle (21.0,3.55);
+  \node[anchor=south east,font=\scriptsize\bfseries,text=teal,fill=white,inner sep=1pt] at (3.60,6.34) {alt [compte actif]};
+
+  \draw[msg] (\xA,5.85) -- (\xB,5.85) node[midway,above,msgtext] {Saisir identifiants};
+  \draw[msg] (\xB,5.35) -- (\xE,5.35) node[midway,above,msgtext] {authentifier()};
+  \draw[msg] (\xE,4.85) -- (\xD,4.85) node[midway,above,msgtext] {Rechercher le compte};
+  \draw[retour] (\xD,4.35) -- (\xE,4.35) node[midway,above,msgtext] {Compte et role};
+  \draw[retour] (\xE,3.95) -- (\xB,3.95) node[midway,above,msgtext] {Session autorisee};
+
+  \draw[msg] (\xA,3.35) -- (\xB,3.35) node[midway,above,msgtext] {Rechercher le client};
+  \draw[msg] (\xB,2.85) -- (\xC,2.85) node[midway,above,msgtext] {chargerClient(code)};
+  \draw[msg] (\xC,2.35) -- (\xD,2.35) node[midway,above,msgtext] {SELECT client};
+  \draw[retour] (\xD,1.85) -- (\xC,1.85) node[midway,above,msgtext] {Fiche client};
+  \draw[retour] (\xC,1.35) -- (\xB,1.35) node[midway,above,msgtext] {Client affiche};
+
+  \draw[msg] (\xA,0.85) -- (\xB,0.85) node[midway,above,msgtext] {3 ordinateurs + n souris};
+  \draw[msg] (\xB,0.35) -- (\xC,0.35) node[midway,above,msgtext] {controlerPanier()};
+
+  % Fragment alternatif sur le controle des quantites.
+  \draw[draw=teal,line width=0.75pt,rounded corners=2pt] (9.05,0.50) rectangle (15.35,-2.45);
+  \node[anchor=south west,font=\scriptsize\bfseries,text=teal,fill=white,inner sep=1pt] at (9.20,0.85) {alt [stock suffisant] / [stock insuffisant]};
+  \draw[msg] (\xC,-0.15) -- (\xD,-0.15) node[midway,above,msgtext] {Verifier disponibilites};
+  \draw[retour] (\xD,-0.75) -- (\xC,-0.75) node[midway,above,msgtext] {Quantites disponibles};
+  \draw[retour] (\xC,-1.35) -- (\xB,-1.35) node[midway,above,msgtext] {Panier valide / anomalie};
+  \node[font=\tiny\itshape,text=steel,align=center] at (12.2,-2.10) {Sinon : signaler l'article et bloquer la validation};
+
+  \draw[msg] (\xA,-2.55) -- (\xB,-2.55) node[midway,above,msgtext] {Confirmer la vente};
+  \draw[msg] (\xB,-3.05) -- (\xC,-3.05) node[midway,above,msgtext] {validerVente()};
+  \draw[msg] (\xC,-3.55) -- (\xD,-3.55) node[midway,above,msgtext] {Transaction : vente, lignes, stock};
+  \draw[retour] (\xD,-4.05) -- (\xC,-4.05) node[midway,above,msgtext] {COMMIT / echec};
+
+  \draw[msg] (\xC,-4.65) -- (\xF,-4.65) node[midway,above,msgtext] {emettreFacture(vente)};
+  \draw[msg] (\xF,-5.15) -- (\xD,-5.15) node[midway,above,msgtext] {INSERT facture};
+  \draw[retour] (\xD,-5.65) -- (\xF,-5.65) node[midway,above,msgtext] {Numero de facture};
+  \draw[retour] (\xF,-6.15) -- (\xB,-6.15) node[midway,above,msgtext] {Facture disponible};
+  \draw[retour] (\xB,-6.65) -- (\xA,-6.65) node[midway,above,msgtext] {Vente confirmee};
+
+  \node[noteuml,text width=21.5cm,anchor=north west] at (0.1,-7.25) {La vente, ses lignes et la sortie du stock sont validees dans une transaction. La facture est creee apres validation ; un compte inactif ou un stock insuffisant bloque le parcours. Le nombre de souris est saisi par le commercial.};
+\end{tikzpicture}

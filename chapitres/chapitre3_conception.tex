@@ -1,0 +1,217 @@
+\chapter{Conception de la base de donnees}
+
+\section{Objectif de la conception}
+La base de donnees doit conserver de facon structuree les informations necessaires aux operations de l'entreprise et permettre de produire les etats de gestion demandes. Sa conception repose sur les regles de gestion formalisees au chapitre 1 et sur les classes candidates du chapitre 2. Le modele doit notamment garantir les liens entre clients, ventes, produits, factures, paiements, fournisseurs, commandes, receptions et mouvements de stock.
+
+\section{Identification des donnees et des entites}
+Les entites retenues sont les suivantes :
+\begin{itemize}
+  \item \textbf{SERVICE} : les six services organisationnels ;
+  \item \textbf{EMPLOYE} : les personnes travaillant dans l'entreprise ;
+  \item \textbf{UTILISATEUR} : les identifiants applicatifs associes aux employes ;
+  \item \textbf{CLIENT} et \textbf{FOURNISSEUR} : les partenaires de l'entreprise ;
+  \item \textbf{CATEGORIE} et \textbf{PRODUIT} : le catalogue commercial ;
+  \item \textbf{STOCK} et \textbf{MOUVEMENT\_STOCK} : la quantite disponible et son historique ;
+  \item \textbf{VENTE} et \textbf{LIGNE\_VENTE} : les transactions commerciales et leur detail ;
+  \item \textbf{FACTURE} et \textbf{PAIEMENT} : les pieces de facturation et les reglements ;
+  \item \textbf{COMMANDE\_FOURNISSEUR} et \textbf{LIGNE\_COMMANDE} : les achats aupres des fournisseurs ;
+  \item \textbf{RECEPTION} et \textbf{LIGNE\_RECEPTION} : les quantites effectivement recues.
+\end{itemize}
+
+\section{Regles de gestion structurantes}
+Les regles suivantes ont une incidence directe sur la structure relationnelle :
+\begin{enumerate}
+  \item un employe appartient a un seul service ; un service peut regrouper plusieurs employes ;
+  \item un employe peut avoir un compte applicatif, mais un compte ne peut etre rattache qu'a un seul employe ;
+  \item un client peut effectuer plusieurs ventes ; chaque vente concerne un seul client et est enregistree par un commercial ;
+  \item une vente contient une ou plusieurs lignes de vente ; une ligne porte la quantite et le prix unitaire applique a la date de la vente ;
+  \item un produit peut apparaitre dans plusieurs lignes de vente et dans plusieurs lignes de commande ;
+  \item une vente en brouillon ne possede pas encore de facture ; sa validation cree une facture unique dans le perimetre retenu ;
+  \item une facture peut recevoir plusieurs paiements ; le statut de reglement est calcule a partir du cumul de ces paiements ;
+  \item un fournisseur peut recevoir plusieurs commandes ; une commande concerne un fournisseur ;
+  \item une commande contient des lignes de commande et peut etre livree en plusieurs receptions ; une meme ligne de commande n'apparait qu'une fois dans une reception donnee ;
+  \item le stock augmente a la reception et diminue a la validation d'une vente ;
+  \item chaque mouvement de stock conserve le produit, le type, la quantite, la date et un motif.
+\end{enumerate}
+
+\NoteHypothese{une facture est emise pour chaque vente validee ; une facture peut etre reglee en plusieurs versements ; une commande fournisseur peut etre receptionnee partiellement. Ces choix rendent possibles les etats de factures partiellement payees et le suivi des receptions, sans contredire le sujet.}
+
+\section{Modele conceptuel de donnees (MCD)}
+Le MCD represente les objets metier, leurs proprietes et les associations sans imposer le choix d'un systeme de gestion de base de donnees. Les identifiants sont proposes comme suit :
+
+\begin{table}[H]
+\centering
+\caption{Entites et identifiants du modele conceptuel}
+\label{tab:entites-mcd}
+\begin{tabularx}{\textwidth}{p{4.0cm} p{4.0cm} X}
+\toprule
+\textbf{Entite} & \textbf{Identifiant} & \textbf{Proprietes principales} \\
+\midrule
+SERVICE & idService & codeService, libelle, description. \\
+EMPLOYE & idEmploye & matricule, nom, prenoms, adresse, telephone, fonction, dateEmbauche, actif. \\
+UTILISATEUR & idUtilisateur & identifiant, hashMotDePasse, actif, dateCreation, derniereConnexion. \\
+CLIENT & idClient & codeClient, typeClient, nom, prenoms, raisonSociale, telephone, email, adresse. \\
+FOURNISSEUR & idFournisseur & codeFournisseur, raisonSociale, contact, telephone, email, adresse. \\
+CATEGORIE & idCategorie & libelle, description. \\
+PRODUIT & idProduit & reference, designation, description, prixVente, prixAchatReference, seuilAlerte, actif. \\
+STOCK & idProduit & quantiteDisponible, derniereMaj. \\
+\shortstack[l]{MOUVEMENT\\STOCK} & idMouvement & typeMouvement, quantite, dateMouvement, motif, typeReference, idReference, employe responsable (facultatif). \\
+VENTE & idVente & numeroVente, dateVente, statut, montantTotal, observation. \\
+LIGNE\_VENTE & idLigneVente & quantite, prixUnitaire, remiseLigne, montantLigne. \\
+FACTURE & idFacture & numeroFacture, dateEmission, montantTotal. \\
+PAIEMENT & idPaiement & datePaiement, montant, modePaiement, referencePaiement, observation. \\
+\shortstack[l]{COMMANDE\\FOURNISSEUR} & idCommande & numeroCommande, dateCommande, statut, observation. \\
+LIGNE\_COMMANDE & idLigneCommande & quantiteCommandee, quantiteRecue, prixUnitaireAchat. \\
+RECEPTION & idReception & numeroReception, dateReception, referenceBonLivraison, observation. \\
+LIGNE\_RECEPTION & idLigneReception & quantiteRecue. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les associations principales et leurs cardinalites sont presentees dans le tableau \ref{tab:cardinalites}. La notation min,max exprime le nombre minimal et maximal de participations d'une occurrence.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{3pt}
+\begin{longtable}{@{}p{3.2cm}p{1.9cm}p{2.0cm}p{6.3cm}@{}}
+\caption{Associations et cardinalites du MCD}\label{tab:cardinalites}\\
+\toprule
+\textbf{Association} & \textbf{Entite A} & \textbf{Entite B} & \textbf{Interpretation} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Association} & \textbf{Entite A} & \textbf{Entite B} & \textbf{Interpretation} \\
+\midrule
+\endhead
+RATTACHER & Service (0,N) & Employe (1,1) & Un service regroupe plusieurs employes ; chaque employe releve d'un service. \\
+\shortstack[l]{POSSEDER\\COMPTE} & Employe (0,1) & Utilisateur (1,1) & Un employe peut avoir un compte ; un compte appartient a un employe. \\
+PASSER & Client (0,N) & Vente (1,1) & Un client peut passer plusieurs ventes ; une vente concerne un client. \\
+ENREGISTRER & Employe (0,N) & Vente (1,1) & Un commercial enregistre plusieurs ventes ; une vente est attribuee a un commercial. \\
+COMPORTER & Vente (1,N) & \shortstack[l]{Ligne\\Vente} (1,1) & Une vente contient au moins une ligne ; une ligne appartient a une vente. \\
+CONCERNER & Produit (0,N) & \shortstack[l]{Ligne\\Vente} (1,1) & Un produit peut figurer dans plusieurs ventes. \\
+DONNER\_LIEU & Vente (0,1) & Facture (1,1) & Une vente brouillon n'a pas encore de facture ; une vente validee en possede une. \\
+REGLER & Facture (0,N) & Paiement (1,1) & Une facture peut recevoir plusieurs paiements ; chaque paiement concerne une facture. \\
+ADRESSER & Fournisseur (0,N) & Commande (1,1) & Un fournisseur recoit plusieurs commandes ; une commande concerne un fournisseur. \\
+COMPOSER & Commande (1,N) & \shortstack[l]{Ligne\\Commande} (1,1) & Une commande contient au moins une ligne. \\
+PORTER\_SUR & Produit (0,N) & \shortstack[l]{Ligne\\Commande} (1,1) & Un produit peut etre commande plusieurs fois. \\
+DONNER\_LIEU & Commande (0,N) & Reception (1,1) & Une commande peut etre livree en plusieurs receptions. \\
+DETAIL & Reception (1,N) & \shortstack[l]{Ligne\\Reception} (1,1) & Une reception comporte les quantites recues par ligne de commande. \\
+RECEVOIR & \shortstack[l]{Ligne\\Commande} (0,N) & \shortstack[l]{Ligne\\Reception} (1,1) & Une ligne de commande peut etre receptionnee en plusieurs fois. \\
+CONCERNER & Produit (1,1) & Stock (1,1) & Chaque produit possede un enregistrement de stock courant. \\
+GENERER & Produit (0,N) & \shortstack[l]{Mouvement\\Stock} (1,1) & Chaque mouvement concerne un produit ; un produit possede plusieurs mouvements au fil du temps. \\
+ENREGISTRER & Employe (0,N) & \shortstack[l]{Mouvement\\Stock} (0,1) & Un mouvement est rattache a un employe lorsque l'operation est effectuee par un agent identifie. \\
+\bottomrule
+\end{longtable}
+}
+
+Le MCD est presente sur trois planches afin de distinguer les structures communes, les transactions commerciales et les approvisionnements. Les entites partagees, notamment Employe et Produit, sont reprises dans les vues metier correspondantes pour rendre chaque ensemble autonome a la lecture.
+
+\DiagrammePaysageTikZ{Modele conceptuel de donnees (MCD) - organisation et catalogue}{figures/tikz/mcd.tex}{fig:mcd}{Cette planche presente les entites organisationnelles, le catalogue et le suivi des mouvements de stock.}{\LienDiagramme{https://lucid.app/lucidchart/ffc5c280-802a-4823-a262-8ad391811554/view?referringApp=chatgpt}}
+\DiagrammePaysageTikZ{Modele conceptuel de donnees (MCD) - ventes et facturation}{figures/tikz/mcd_ventes.tex}{fig:mcd-ventes}{Cette planche presente les associations Client-Vente, Vente-LigneVente, Vente-Facture et Facture-Paiement.}{\LienDiagramme{https://lucid.app/lucidchart/63741b0c-c336-4c5c-9f33-86bdb19d567c/view?referringApp=chatgpt}}
+\DiagrammePaysageTikZ{Modele conceptuel de donnees (MCD) - commandes et receptions}{figures/tikz/mcd_achats.tex}{fig:mcd-achats}{Cette planche presente les associations entre fournisseurs, commandes, lignes de commande et receptions.}{\LienDiagramme{https://lucid.app/lucidchart/f657146c-d9bd-4de7-8162-88204eb111b2/view?referringApp=chatgpt}}
+
+\section{Dictionnaire des donnees}
+Le dictionnaire precise le sens des principales donnees. Les tailles et types physiques definitifs sont visibles dans les scripts SQL du dossier.
+
+\small
+\begin{longtable}{p{3.2cm} p{3.2cm} p{7.1cm}}
+\caption{Extrait du dictionnaire des donnees}\label{tab:dictionnaire}\\
+\toprule
+\textbf{Attribut} & \textbf{Entite} & \textbf{Signification / contrainte} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Attribut} & \textbf{Entite} & \textbf{Signification / contrainte} \\
+\midrule
+\endhead
+id\_employe & Employe & Identifiant technique unique de l'employe ; cle primaire. \\
+matricule & Employe & Reference de personnel unique et lisible. \\
+id\_service & Employe & Service auquel l'employe est rattache ; cle etrangere. \\
+identifiant & Utilisateur & Nom de connexion unique. \\
+mot\_de\_passe\_hash & Utilisateur & Empreinte du secret ; le mot de passe en clair ne doit jamais etre conserve. \\
+code\_client & Client & Reference unique du client. \\
+code\_fournisseur & Fournisseur & Reference unique du fournisseur. \\
+reference & Produit & Reference commerciale unique du produit. \\
+prix\_vente & Produit & Prix de vente courant propose ; decimal a deux decimales. \\
+quantite\_disponible & Stock & Quantite disponible calculee et maintenue par les mouvements. \\
+numero\_vente & Vente & Numero unique de la transaction commerciale. \\
+statut & Vente & Etat de la vente : brouillon, validee ou annulee. \\
+quantite & LigneVente & Nombre d'unites du produit vendues dans la ligne. \\
+prix\_unitaire & LigneVente & Prix applique au produit au moment de la vente. \\
+montant\_ligne & LigneVente & Montant calcule a partir de la quantite, du prix et de la remise. \\
+numero\_facture & Facture & Numero unique de la facture. \\
+montant\_total & Facture & Montant de la facture au moment de son emission. \\
+montant & Paiement & Montant d'un reglement ; strictement positif. \\
+quantite\_commandee & LigneCommande & Quantite demandee au fournisseur. \\
+quantite\_recue & LigneCommande / LigneReception & Quantite recue, qui ne peut depasser la quantite commandee cumulee. \\
+type\_mouvement & MouvementStock & Nature du mouvement : initial, entree, sortie ou ajustement. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Modele logique de donnees (MLD)}
+Le MLD traduit les associations en relations. Les cles etrangeres materialisent les liens entre tables. Les associations plusieurs-a-plusieurs sont transformees en tables de detail. Le schema logique retenu est resume ci-dessous ; \underline{PK} designe la cle primaire et \underline{FK} une cle etrangere.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\raggedright\arraybackslash}p{10.2cm}}
+\toprule
+\textbf{Relation} & \textbf{Attributs (PK : cle primaire ; FK : cle etrangere)} \\
+\midrule
+SERVICE & \Code{\path{id_service}} (PK), \Code{code_service}, \Code{libelle}, \Code{description}. \\
+EMPLOYE & \Code{\path{id_employe}} (PK), \Code{matricule}, \Code{nom}, \Code{prenoms}, \Code{adresse}, \Code{telephone}, \Code{fonction}, \Code{date_embauche}, \Code{actif}, \Code{\path{id_service}} (FK). \\
+UTILISATEUR & \Code{id_utilisateur} (PK), \Code{\path{id_employe}} (FK, unique), \Code{identifiant}, \Code{\path{mot_de_passe_hash}}, \Code{actif}, \Code{date_creation}, \Code{derniere_connexion}. \\
+CLIENT & \Code{id_client} (PK), \Code{\path{code_client}}, \Code{type_client}, \Code{nom}, \Code{prenoms}, \Code{raison_sociale}, \Code{telephone}, \Code{email}, \Code{adresse}, \Code{date_creation}, \Code{actif}. \\
+FOURNISSEUR & \Code{id_fournisseur} (PK), \Code{\path{code_fournisseur}}, \Code{raison_sociale}, \Code{personne_contact}, \Code{telephone}, \Code{email}, \Code{adresse}, \Code{actif}, \Code{date_creation}. \\
+CATEGORIE & \Code{id_categorie} (PK), \Code{libelle}, \Code{description}. \\
+PRODUIT & \Code{id_produit} (PK), \Code{reference}, \Code{designation}, \Code{description}, \Code{id_categorie} (FK), \Code{\path{prix_vente}}, \Code{prix_achat_reference}, \Code{seuil_alerte}, \Code{actif}. \\
+STOCK & \Code{id_produit} (PK, FK), \Code{\path{quantite_disponible}}, \Code{derniere_maj}. \\
+MOUVEMENT STOCK & \Code{id_mouvement} (PK), \Code{id_produit} (FK), \Code{\path{type_mouvement}}, \Code{quantite}, \Code{date_mouvement}, \Code{motif}, \Code{type_reference}, \Code{id_reference}, \Code{\path{id_employe}} (FK). \\
+VENTE & \Code{id_vente} (PK), \Code{\path{numero_vente}}, \Code{date_vente}, \Code{id_client} (FK), \Code{id_commercial} (FK), \Code{statut}, \Code{\path{montant_total}}, \Code{observation}. \\
+LIGNE VENTE & \Code{id_ligne_vente} (PK), \Code{id_vente} (FK), \Code{id_produit} (FK), \Code{quantite}, \Code{prix_unitaire}, \Code{remise_ligne}, \Code{\path{montant_ligne}}. \\
+FACTURE & \Code{id_facture} (PK), \Code{\path{numero_facture}}, \Code{id_vente} (FK, unique), \Code{date_emission}, \Code{\path{montant_total}}. \\
+PAIEMENT & \Code{id_paiement} (PK), \Code{id_facture} (FK), \Code{date_paiement}, \Code{montant}, \Code{mode_paiement}, \Code{reference_paiement}, \Code{id_comptable} (FK), \Code{observation}. \\
+COMMANDE FOURNISSEUR & \Code{id_commande} (PK), \Code{numero_commande}, \Code{id_fournisseur} (FK), \Code{id_agent_achat} (FK), \Code{date_commande}, \Code{statut}, \Code{observation}. \\
+LIGNE COMMANDE & \Code{id_ligne_commande} (PK), \Code{id_commande} (FK), \Code{id_produit} (FK), \Code{\path{quantite_commandee}}, \Code{\path{quantite_recue}}, \Code{prix_unitaire_achat}. \\
+RECEPTION & \Code{id_reception} (PK), \Code{numero_reception}, \Code{id_commande} (FK), \Code{id_magasinier} (FK), \Code{date_reception}, \Code{reference_bon_livraison}, \Code{observation}. \\
+LIGNE RECEPTION & \Code{id_ligne_reception} (PK), \Code{id_reception} (FK), \Code{id_ligne_commande} (FK), \Code{\path{quantite_recue}}. \\
+\bottomrule
+\end{longtable}
+}
+
+Le MLD est egalement reparti sur deux planches : les tables de reference et de catalogue sont separees des tables transactionnelles. Les cles primaires et etrangeres sont indiquees dans chaque relation.
+
+\DiagrammePaysageTikZ{Modele logique de donnees (MLD) - references et catalogue}{figures/tikz/mld.tex}{fig:mld}{Cette planche regroupe les relations de reference, les partenaires et le catalogue.}{\LienDiagramme{https://lucid.app/lucidchart/7be13174-061f-44d9-8539-e1014e71f69f/view?referringApp=chatgpt}}
+\DiagrammePaysageTikZ{Modele logique de donnees (MLD) (suite) - transactions}{figures/tikz/mld_suite.tex}{fig:mld-suite}{Cette planche regroupe les relations de vente, facturation, paiement, commande et reception.}{\LienDeuxDiagrammes{https://lucid.app/lucidchart/8fb1c068-5938-4667-8263-d19b7b234dbd/view?referringApp=chatgpt}{https://lucid.app/lucidchart/4020de09-6852-4123-b0cd-abfe3fa9bfbe/view?referringApp=chatgpt}}
+
+\section{Modele physique de donnees (MPD)}
+Le MPD specialise le MLD pour MySQL. Le schema utilise le moteur InnoDB, l'encodage UTF-8 complet et des types numeriques adaptes aux montants. Les identifiants techniques sont des entiers non signes auto-incrementes. Les montants sont stockes en \Code{DECIMAL} afin d'eviter les approximations des nombres flottants. Les dates sont stockees en \Code{DATE} ou \Code{DATETIME} selon le besoin.
+
+Les contraintes principales sont :
+\begin{itemize}
+  \item cles primaires pour identifier chaque enregistrement ;
+  \item cles etrangeres pour garantir la coherence des references ;
+  \item contraintes \Code{UNIQUE} pour les matricules, references et numeros de documents ;
+  \item contraintes \Code{CHECK} pour les quantites et montants positifs ;
+  \item index sur les dates, references et cles de recherche ;
+  \item transactions pour la validation d'une vente ;
+  \item declencheurs pour maintenir le stock apres les mouvements et controler les paiements ;
+  \item vue de situation des factures pour calculer le montant paye et le reste a payer.
+\end{itemize}
+
+Le detail executable du MPD se trouve dans \Code{sql/01_schema.sql}, complete par les declencheurs de \Code{sql/02_triggers.sql} et la procedure stockee de \Code{sql/03_procedures.sql}.
+
+Le MPD est reparti sur deux planches afin de rendre lisibles les types MySQL et les contraintes essentielles. Le script \Code{sql/01_schema.sql} demeure la reference executable exhaustive.
+
+\DiagrammePaysageTikZ{Modele physique de donnees (MPD) - references et catalogue}{figures/tikz/mpd.tex}{fig:mpd}{Cette planche presente les types et cles des tables de reference et de catalogue.}{\LienDiagramme{https://lucid.app/lucidchart/f4f2b6de-8279-45cb-9ffe-1fda2a93142a/view?referringApp=chatgpt}}
+\DiagrammePaysageTikZ{Modele physique de donnees (MPD) (suite) - transactions}{figures/tikz/mpd_suite.tex}{fig:mpd-suite}{Cette planche presente les types et cles des tables transactionnelles.}{\LienDeuxDiagrammes{https://lucid.app/lucidchart/a31a2c1b-0ea2-43bb-b92c-9119604f7fe5/view?referringApp=chatgpt}{https://lucid.app/lucidchart/ab91b4d0-3e13-47d4-9a0f-0767eb6c2bb3/view?referringApp=chatgpt}}
+
+\section{Cohesion et normalisation}
+La separation des entites permet d'eviter de repeter les informations de reference dans les transactions. Par exemple, les coordonnees d'un client sont conservees dans CLIENT et la vente ne stocke que la cle du client. De meme, les produits vendus sont references dans PRODUIT et les valeurs propres a une vente (quantite, prix applique, remise) sont conservees dans LIGNE\_VENTE.
+
+Les associations plusieurs-a-plusieurs sont resolues par les tables de lignes. Les informations derivees qui pourraient devenir incoherentes ne sont pas toutes dupliquees : la situation d'une facture est calculee a partir des paiements. Le montant total de la vente et le montant de la facture sont conserves comme valeurs figees au moment de la validation et de l'emission, afin de preserver l'historique meme si le prix courant du produit evolue.
+
+Le champ \Code{id_employe} du mouvement de stock conserve l'agent responsable lorsqu'il est connu ; les sorties liees a une vente sont rattachees au commercial et les entrees liees a une reception au magasinier. Le schema vise une structure relationnelle normalisee, proche de la troisieme forme normale pour les donnees de reference et les transactions. La reference d'origine d'un mouvement de stock est conservee sous la forme du couple \Code{type_reference}/\Code{id_reference} : cette association polymorphe facilite le rattachement a plusieurs types d'operation, mais ne peut pas etre protegee par une cle etrangere SQL unique. Les verifications applicatives et le journal des mouvements doivent donc controler cette correspondance. La colonne de stock courant constitue une valeur maintenue a partir des mouvements afin de rendre les controles de disponibilite efficaces ; cette redondance controlee est protegee par les declencheurs et les transactions.
+
+\section{Conclusion du chapitre}
+Le MCD identifie les objets et les associations, le MLD presente les relations et les cles, et le MPD precise les types et contraintes MySQL. Le dossier SQL realise ce schema et integre des controles destines a proteger les invariants essentiels, en particulier la non-negativite du stock et l'absence de surpaiement.

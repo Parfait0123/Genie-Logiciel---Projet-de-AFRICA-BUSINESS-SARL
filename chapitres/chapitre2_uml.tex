@@ -1,0 +1,229 @@
+\chapter{Modelisation UML}
+
+\section{Role de la modelisation}
+UML (Unified Modeling Language) est un langage de modelisation permettant de representer les caracteristiques d'un systeme selon plusieurs points de vue. Les diagrammes de cas d'utilisation expriment les services rendus aux acteurs ; le diagramme de classes decrit la structure statique ; le diagramme de sequence detaille les echanges dans un scenario ; les diagrammes d'activite representent le deroulement des processus ; les diagrammes de composants et de deploiement montrent respectivement l'organisation logicielle et l'implantation physique.
+
+Les diagrammes de ce chapitre sont dessines directement en TikZ et integres au rapport. Cette solution garantit leur nettete a l'impression, l'homogeneite graphique et la coherence des notations. Les sources de chaque figure sont conservees dans le dossier \Code{figures/tikz/} afin de faciliter toute modification. Les versions correspondantes sont egalement disponibles dans l'espace Lucidchart du projet : chaque legende comporte un lien direct vers le document Lucid pertinent, et l'annexe A rassemble l'integralite des dix-neuf liens. Une copie multipage au format Draw.io est conservee dans \path{figures/lucidchart/} comme sauvegarde editable ; elle n'est pas necessaire pour consulter les diagrammes ni pour compiler le rapport.
+
+\section{Tableau des fonctionnalites attendues}
+Le tableau \ref{tab:fonctionnalites} presente les fonctionnalites avant la realisation du diagramme de cas d'utilisation, conformement a la consigne.
+
+\begin{longtable}{p{3.6cm} p{6.2cm} p{3.5cm}}
+\caption{Fonctionnalites du dispositif et acteurs principaux}\label{tab:fonctionnalites}\\
+\toprule
+\textbf{Fonctionnalite} & \textbf{Description} & \textbf{Acteur principal} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fonctionnalite} & \textbf{Description} & \textbf{Acteur principal} \\
+\midrule
+\endhead
+S'authentifier & Verifier l'identifiant et le secret du compte avant l'acces aux fonctions protegees. & Tous les utilisateurs internes \\
+Consulter les rapports & Afficher les etats de gestion et les indicateurs autorises. & Direction generale \\
+Gerer les clients & Enregistrer, rechercher et mettre a jour les fiches clients. & Commercial \\
+Consulter le catalogue & Rechercher les produits, leur prix et leur disponibilite. & Commercial, Achats, Magasin \\
+Preparer une vente & Selectionner un client, ajouter des produits et saisir les quantites. & Commercial \\
+Verifier le stock & Comparer les quantites demandees aux quantites disponibles. & Systeme / Commercial \\
+Valider une vente & Enregistrer la vente, les lignes, la sortie de stock et le statut de validation. & Commercial \\
+Emettre une facture & Creer la facture associee a la vente validee. & Service de facturation \\
+Consulter les factures & Rechercher une facture et connaitre son montant et sa situation. & Commercial, Comptabilite \\
+Enregistrer un paiement & Enregistrer un reglement rattache a une facture. & Comptable \\
+Suivre les paiements & Calculer le montant paye et le reste a payer. & Comptable, Direction \\
+Gerer les fournisseurs & Enregistrer et mettre a jour les coordonnees des fournisseurs. & Agent des achats \\
+Gerer les commandes & Creer une commande fournisseur et suivre son etat. & Agent des achats \\
+Enregistrer une reception & Saisir les quantites effectivement recues et mettre a jour le stock. & Magasinier \\
+Consulter le stock & Consulter la quantite disponible par produit et l'historique des mouvements. & Magasinier \\
+Ajuster le stock & Enregistrer une correction justifiee apres controle. & Magasinier habilite \\
+Gerer les employes & Enregistrer et mettre a jour les dossiers du personnel. & Agent RH \\
+Administrer les acces & Creer les comptes MySQL et attribuer les privileges correspondants. & Administrateur technique \\
+Sauvegarder la base & Produire une copie complete et exploitable de la base. & Administrateur technique \\
+Restaurer une base de test & Restaurer une sauvegarde dans un schema distinct et verifier le resultat. & Administrateur technique \\
+\bottomrule
+\end{longtable}
+
+\section{Diagramme de cas d'utilisation}
+Le diagramme ci-dessous fait apparaitre la frontiere du systeme, les acteurs internes et les principales fonctionnalites. Les associations entre les acteurs et les cas d'utilisation traduisent les responsabilites definies au chapitre 1.
+
+\DiagrammePaysageTikZ{Diagramme de cas d'utilisation}{figures/tikz/uml_cas_utilisation.tex}{fig:cas-utilisation}{La frontiere du systeme regroupe les fonctions accessibles aux six services et a l'administrateur technique.}{\LienDiagramme{https://lucid.app/lucidchart/8e893226-f5af-4a2e-a0e5-9bfc8eaa0b69/view?referringApp=chatgpt}}
+
+\subsection{Relations entre l'enregistrement d'une vente et la facturation}
+Le sujet indique qu'une vente donne lieu a une facture. Dans le modele retenu, la generation de la facture est donc un comportement obligatoire de la validation d'une vente. La relation appropriee est une relation \texttt{\textless\textless include\textgreater\textgreater} entre le cas d'utilisation \textit{Valider une vente} et le cas d'utilisation \textit{Emettre la facture}.
+
+La relation \texttt{include} exprime ici un comportement systematiquement execute dans le cadre du cas d'utilisation de base. Elle est plus precise que le lien avec un cas generique intitule \textit{Gerer une facture}, car la gestion d'une facture peut regrouper plusieurs operations (consultation, paiement, suivi, etc.). Pour le diagramme, le cas inclus sera donc nomme \textit{Emettre la facture}. La fleche en pointilles est orientee du cas de base \textit{Valider une vente} vers le cas inclus \textit{Emettre la facture}.
+
+Une relation \texttt{extend} ne serait justifiee que si la facturation constituait un comportement optionnel, declenche sous une condition particuliere. Ce n'est pas l'hypothese retenue, puisque la facture est prevue pour chaque vente validee dans le sujet.
+
+La verification du stock peut egalement etre representee comme une fonctionnalite incluse dans la validation de la vente, puisqu'elle est necessaire avant l'enregistrement definitif. Le diagramme evite de multiplier les relations sans besoin fonctionnel clair.
+
+\section{Identification des classes}
+Les classes candidates sont derivees des informations a conserver et des responsabilites du systeme. Le tableau \ref{tab:classes} donne les principaux attributs et operations envisagees. Les types sont indicatifs a ce stade ; ils seront precises lors du passage au MPD.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{6.1cm} >{\raggedright\arraybackslash}p{4.1cm}}
+\caption{Classes candidates, attributs principaux et operations}\label{tab:classes}\\
+\toprule
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Operations principales} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Classe} & \textbf{Attributs principaux} & \textbf{Operations principales} \\
+\midrule
+\endhead
+Service & idService, code, libelle, description. & ajouterEmploye(), listerEmployes(). \\
+Employe & idEmploye, matricule, nom, prenoms, adresse, telephone, fonction, actif. & modifierProfil(), consulterService(). \\
+Utilisateur & idUtilisateur, identifiant, hashMotDePasse, actif, derniereConnexion. & authentifier(), changerSecret(), desactiver(). \\
+Client & idClient, code, type, nom, prenoms, raisonSociale, telephone, email, adresse. & creer(), modifier(), rechercher(). \\
+Fournisseur & idFournisseur, code, raisonSociale, contact, telephone, email, adresse. & creer(), modifier(), rechercher(). \\
+Categorie & idCategorie, libelle, description. & ajouterProduit(), listerProduits(). \\
+Produit & idProduit, reference, designation, prixVente, prixAchatReference, seuilAlerte, actif. & consulterPrix(), verifierDisponibilite(). \\
+Stock & idProduit, quantiteDisponible, derniereMaj. & augmenter(), diminuer(), consulter(). \\
+Mouvement\\Stock & idMouvement, type, quantite, date, motif, reference. & enregistrer(), annulerParMouvementInverse(). \\
+Vente & idVente, numero, date, statut, montantTotal. & ajouterLigne(), calculerTotal(), valider(). \\
+LigneVente & idLigne, quantite, prixUnitaire, remise, montantLigne. & calculerMontant(). \\
+Facture & idFacture, numero, dateEmission, montantTotal. & emettre(), consulterSituation(). \\
+Paiement & idPaiement, date, montant, mode, reference. & enregistrer(), verifierMontant(). \\
+Commande\\Fournisseur & idCommande, numero, date, statut. & creer(), envoyer(), suivreReception(). \\
+Ligne\\Commande & idLigne, quantiteCommandee, quantiteRecue, prixAchat. & enregistrerReception(). \\
+Reception & idReception, numero, date, referenceBonLivraison. & enregistrer(), cloturer(). \\
+Ligne\\Reception & idLigne, quantiteRecue. & controlerQuantite(). \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Associations et multiplicités}
+Les associations principales a representer sont les suivantes :
+\begin{itemize}
+  \item un service regroupe zero a plusieurs employes ; un employe est rattache a un seul service ;
+  \item un employe peut disposer de zero ou un compte applicatif ; un compte applicatif est rattache a un seul employe ;
+  \item un client peut etre concerne par zero a plusieurs ventes ; une vente concerne un seul client ;
+  \item un commercial peut enregistrer plusieurs ventes ; chaque vente est attribuee a un seul commercial ;
+  \item une vente validee comprend une ou plusieurs lignes ; chaque ligne appartient a une seule vente ;
+  \item un produit peut apparaitre dans zero a plusieurs lignes de vente ; chaque ligne de vente concerne un seul produit ;
+  \item une vente validee possede une facture ; une facture correspond a une seule vente ;
+  \item une facture peut recevoir zero a plusieurs paiements ; chaque paiement concerne une seule facture ;
+  \item un fournisseur peut recevoir plusieurs commandes ; chaque commande est adressee a un fournisseur ;
+  \item une commande comprend une ou plusieurs lignes de commande ; chaque ligne concerne un produit ;
+  \item une commande peut donner lieu a plusieurs receptions ; chaque reception se rapporte a une seule commande ;
+  \item une ligne de commande peut etre receptionnee en plusieurs fois ; chaque ligne de reception porte sur une ligne de commande ;
+  \item un produit possede un stock courant et un historique de mouvements.
+\end{itemize}
+
+Les lignes de vente et les lignes de commande sont des classes associatives : elles portent les attributs propres a la relation plusieurs-a-plusieurs, notamment la quantite et le prix applique. Les lignes dependent de leur vente ou de leur commande et peuvent etre representees par une composition dans le diagramme de classes. La reception est conservee separement afin de permettre les livraisons fractionnees.
+
+Les relations de composition sont utilisees pour exprimer la dependance de cycle de vie des lignes envers leur vente, leur commande ou leur reception. Les multiplicités sont indiquees a chaque extremite ; une vente en brouillon peut ne pas encore posseder de facture, tandis qu'une vente validee en possede exactement une.
+
+Le diagramme de classes est reparti sur trois planches complementaires. La premiere presente les structures organisationnelles et le catalogue ; la deuxieme detaille le cycle de vente et de facturation ; la troisieme represente les commandes fournisseurs et les receptions. Cette separation maintient une taille de texte confortable et limite les croisements entre associations.
+
+\DiagrammePaysageTikZ{Diagramme de classes - structures communes et catalogue}{figures/tikz/uml_classes.tex}{fig:classes}{Cette planche presente les services, employes, utilisateurs, categories, produits, stocks et mouvements.}{\LienDiagramme{https://lucid.app/lucidchart/e2a1c61d-96e7-49ae-bef4-541b2623e946/view?referringApp=chatgpt}}
+\DiagrammePaysageTikZ{Diagramme de classes - ventes et facturation}{figures/tikz/uml_classes_ventes.tex}{fig:classes-ventes}{Cette planche detaille les associations entre clients, commerciaux, produits, ventes, lignes de vente, factures et paiements.}{\LienDiagramme{https://lucid.app/lucidchart/7384c6c4-bac3-4ae2-b2a4-9b0f5483412b/view?referringApp=chatgpt}}
+\DiagrammePaysageTikZ{Diagramme de classes - achats et receptions}{figures/tikz/uml_classes_achats.tex}{fig:classes-achats}{Cette planche detaille les fournisseurs, les agents d'achat, les commandes, les lignes et les receptions.}{\LienDiagramme{https://lucid.app/lucidchart/3b4b8288-1919-4a7d-8e7c-1041f9b5129a/view?referringApp=chatgpt}}
+
+\section{Diagramme de sequence : vente de trois ordinateurs et de souris}
+Le scenario prescrit commence lorsqu'un client se presente pour acheter trois ordinateurs et des souris. Le sujet ne fixe pas le nombre de souris ; cette quantite est donc saisie par le commercial au cours du scenario. Le diagramme doit faire intervenir les six objets imposes : Commercial, Interface de vente, Service de vente, Base de donnees, Gestionnaire de compte et Service de facturation.
+
+Le deroulement propose est le suivant :
+\begin{enumerate}
+  \item le commercial saisit ses identifiants dans l'interface ;
+  \item l'interface transmet les informations au gestionnaire de compte, qui verifie le compte et retourne le resultat ;
+  \item le commercial recherche le client ; le service de vente interroge la base et presente la fiche correspondante ;
+  \item le commercial selectionne trois ordinateurs et les souris souhaitees, puis saisit les quantites ;
+  \item le service de vente demande a la base la disponibilite de chaque produit ;
+  \item si une quantite est insuffisante, l'interface signale l'anomalie et la vente n'est pas validee ;
+  \item si les quantites sont disponibles, le commercial confirme la vente ;
+  \item le service de vente ouvre une transaction, enregistre la vente et ses lignes, puis decremente le stock ;
+  \item apres validation de la transaction, le service de facturation cree la facture associee ;
+  \item l'interface presente le numero de vente et la facture au commercial.
+\end{enumerate}
+
+\DiagrammePaysageTikZ{Diagramme de sequence du processus de vente}{figures/tikz/uml_sequence_vente.tex}{fig:sequence-vente}{Le scenario fait intervenir les six objets imposes et distingue les controles d'authentification et de disponibilite du parcours nominal.}{\LienDiagramme{https://lucid.app/lucidchart/71b8ab4d-841f-47fc-9b57-82dad1b3ebdf/view?referringApp=chatgpt}}
+
+\section{Diagrammes d'activite}
+Trois diagrammes d'activite sont requis. Ils doivent illustrer le deroulement d'un processus, les decisions, les conditions de passage et les resultats.
+
+\subsection{Approvisionnement des produits}
+Le processus commence par l'identification d'un besoin de reapprovisionnement, notamment a la suite d'un niveau de stock faible. L'agent des achats identifie le fournisseur et prepare une commande. Apres son envoi, la commande est suivie jusqu'a la reception. Le magasinier controle les quantites livrees, enregistre les lignes effectivement recues et le stock est augmente. En cas de livraison partielle, la commande reste ouverte jusqu'a la reception du solde ou a une decision de cloture.
+
+\DiagrammePortraitTikZ{Diagramme d'activite : approvisionnement des produits}{figures/tikz/uml_activite_approvisionnement.tex}{fig:activite-approvisionnement}{Le processus distingue la commande fournisseur, le controle de la livraison et la mise a jour du stock a la reception.}{\LienDiagramme{https://lucid.app/lucidchart/af2637e9-5efd-45ec-9f26-394a5147f7d2/view?referringApp=chatgpt}}
+
+\subsection{Enregistrement d'un paiement}
+Le comptable recherche la facture et consulte son montant ainsi que les paiements deja enregistres. Il saisit la date, le montant et le mode de paiement. Le systeme verifie que le montant est positif et que le cumul ne depasse pas le montant facture. Le paiement est enregistre ; la situation de la facture est ensuite calculee a partir du cumul des reglements (impayee, partiellement payee ou payee). Aucun statut de reglement redondant n'est stocke dans la table FACTURE.
+
+\DiagrammePortraitTikZ{Diagramme d'activite : enregistrement d'un paiement}{figures/tikz/uml_activite_paiement.tex}{fig:activite-paiement}{Le diagramme couvre le rejet des montants invalides et le calcul du solde restant apres chaque reglement.}{\LienDiagramme{https://lucid.app/lucidchart/70034dd9-c4d8-45fe-b42a-478e451a764a/view?referringApp=chatgpt}}
+
+\subsection{Gestion d'une commande fournisseur}
+L'agent des achats selectionne le fournisseur, cree une commande et ajoute les produits ainsi que les quantites souhaitees. La commande est ensuite envoyee. Le suivi permet de constater une reception totale, une reception partielle ou une absence de reception. Les quantites recues sont enregistrees et rapprochees des quantites commandees.
+
+\DiagrammePortraitTikZ{Diagramme d'activite : gestion d'une commande fournisseur}{figures/tikz/uml_activite_commande.tex}{fig:activite-commande}{Une commande peut etre partiellement receptionnee ; les quantites recues sont rapprochees des quantites commandees.}{\LienDiagramme{https://lucid.app/lucidchart/b8275afb-c471-44b7-bbd5-13adbfd41a8e/view?referringApp=chatgpt}}
+
+\section{Diagramme de composants}
+Le diagramme de composants doit reprendre les composants expressément demandes dans l'enonce :
+\begin{itemize}
+  \item interface utilisateur ;
+  \item module de gestion des clients ;
+  \item module de gestion des ventes ;
+  \item module de gestion des stocks ;
+  \item module de facturation ;
+  \item module de comptabilite ;
+  \item base de donnees.
+\end{itemize}
+
+Les dependances doivent refleter les processus : le module des ventes consulte les clients et les produits, controle le stock, enregistre les lignes de vente et declenche la facturation ; la comptabilite consulte les factures et enregistre les paiements ; les autres modules assurent les fonctions d'approvisionnement et de gestion du personnel. Les interfaces exposees entre composants doivent etre nommees de maniere coherente.
+
+\DiagrammePaysageTikZ{Diagramme de composants}{figures/tikz/uml_composants.tex}{fig:composants}{Les dependances representent les echanges entre l\'interface, les modules metier et la base de donnees.}{\LienDiagramme{https://lucid.app/lucidchart/1e5c0a4c-0e68-4b55-be80-641714f160dc/view?referringApp=chatgpt}}
+
+\section{Diagramme de deploiement et equipements necessaires}
+Le diagramme de deploiement presente les noeuds materiels et les artefacts logiciels installes sur chacun d'eux. Il distingue le reseau local, les postes, les equipements d'interconnexion, le serveur applicatif, le serveur MySQL et le support de sauvegarde. Pour une entreprise de taille modeste, une architecture client-serveur sur reseau local constitue une proposition de depart. Elle pourra etre adaptee selon le nombre de postes, le volume d'activite, le budget et les exigences de disponibilite.
+
+\begin{table}[H]
+\centering
+\caption{Equipements et logiciels necessaires au deploiement}
+\label{tab:deploiement}
+\begin{tabularx}{\textwidth}{p{3.4cm} X X}
+\toprule
+\textbf{Equipement / noeud} & \textbf{Role} & \textbf{Logiciels ou caracteristiques a prevoir} \\
+\midrule
+Postes utilisateurs & Acces des differents services a l'application. & Ordinateurs adaptes aux taches, navigateur recent ou client applicatif, antivirus et comptes individuels. \\
+Serveur applicatif & Hebergement de la logique metier et des services de l'application. & Systeme d'exploitation maintenu, environnement d'execution et serveur web selon la technologie retenue. \\
+Serveur de base de donnees & Stockage centralise des donnees et execution de MySQL. & MySQL 8.0.16 ou ulterieur, stockage fiable, acces reseau limite et surveillance. \\
+Equipements reseau & Communication entre les postes et les serveurs. & Commutateur, routeur, cablage adapte, segmentation et pare-feu. \\
+Onduleur (UPS) & Protection contre les coupures electriques courtes et arrets brutaux. & Autonomie adaptee au serveur et procedure d'arret controle. \\
+Stockage de sauvegarde & Conservation de copies de restauration. & Support externe ou stockage distant, chiffrement et verification periodique de lisibilite. \\
+Imprimante & Edition eventuelle des factures et documents de gestion. & Imprimante reseau ou locale selon l'organisation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Il est recommande de separer, lorsque les moyens le permettent, le serveur applicatif et le serveur de base de donnees. Pour un petit environnement de test, ils peuvent etre heberges sur une meme machine, mais cette simplification doit etre documentee et ne dispense pas des sauvegardes. La base ne doit pas etre exposee directement a Internet ; les acces reseau doivent etre limites aux machines autorisees.
+
+\DiagrammePaysageTikZ{Diagramme de deploiement}{figures/tikz/uml_deploiement.tex}{fig:deploiement}{L\'architecture proposee separe les postes, le serveur applicatif, la base MySQL et le support de sauvegarde.}{\LienDiagramme{https://lucid.app/lucidchart/6b3b7ae6-4083-40e4-9341-cd339ed4fbe3/view?referringApp=chatgpt}}
+
+
+\section{Verification de couverture des consignes}
+Le tableau suivant met en correspondance les demandes explicites du sujet et les elements remis. Il permet de verifier que les livrables ne se limitent pas aux figures : chaque diagramme est accompagne d'une explication et d'un modele de donnees ou d'un processus coherent.
+
+\begin{longtable}{p{5.0cm}p{5.2cm}p{3.1cm}}
+\caption{Matrice de couverture des exigences de modelisation}\label{tab:couverture-uml}\\
+\toprule
+\textbf{Exigence du sujet} & \textbf{Element de reponse} & \textbf{Emplacement}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Exigence du sujet} & \textbf{Element de reponse} & \textbf{Emplacement}\\
+\midrule
+\endhead
+Tableau des fonctionnalites attendues & Fonctionnalites, description et acteur principal & Tableau \ref{tab:fonctionnalites}\\
+Relations entre vente et facture & Justification de \texttt{include} et distinction avec \texttt{extend} & Section 2.4\\
+Classes, attributs et methodes & Tableau des classes candidates et trois planches de classes & Tableau \ref{tab:classes} et figures\\
+Scenario de vente prescrit & Six objets imposes, authentification, recherche client, controle du stock, validation et facture & Figure \ref{fig:sequence-vente}\\
+Approvisionnement & Besoin, commande, controle de livraison, reception partielle et mise a jour du stock & Figure \ref{fig:activite-approvisionnement}\\
+Paiement & Recherche facture, controle du montant et calcul de la situation & Figure \ref{fig:activite-paiement}\\
+Commande fournisseur & Creation, validation, suivi et reception & Figure \ref{fig:activite-commande}\\
+Composants imposes & Interface, cinq modules fonctionnels et base MySQL & Figure \ref{fig:composants}\\
+Equipements de deploiement & Postes, serveurs, reseau, sauvegarde, onduleur et imprimante & Tableau \ref{tab:deploiement} et figure \ref{fig:deploiement}\\
+\bottomrule
+\end{longtable}
+
+\section{Bilan de la modelisation UML}
+Les diagrammes repondent a des questions complementaires. Le cas d'utilisation expose les services attendus par les acteurs ; les classes definissent les objets metier et leurs liens ; la sequence detaille l'execution d'une vente ; les activites decrivent les processus d'approvisionnement, de paiement et de commande ; les composants organisent les modules logiciels ; le deploiement presente les equipements necessaires.
+
+Le texte du livrable 2 annonce cinq types de diagrammes, alors que les consignes detaillees en nomment six : cas d'utilisation, classes, sequence, activite, composants et deploiement. Afin de respecter les demandes detaillees sans omettre de livrable, le dossier presente les six familles et les trois processus d'activite demandes. Cela represente huit vues UML : un diagramme de cas d'utilisation, un diagramme de classes reparti sur trois planches, un diagramme de sequence, trois diagrammes d'activite, un diagramme de composants et un diagramme de deploiement.

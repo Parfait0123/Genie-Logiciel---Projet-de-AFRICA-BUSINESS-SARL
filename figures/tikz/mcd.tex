@@ -1,0 +1,22 @@
+\begin{tikzpicture}[diagramme,scale=0.97,transform shape]
+  % Planche 1 : organisation et catalogue.
+  \McdCard{service}{(4.1,12)}{SERVICE}{\underline{idService}, codeService, libelle, description}
+  \McdCard{employe}{(4.1,9)}{EMPLOYE}{\underline{idEmploye}, matricule, nom, prenoms, fonction, telephone}
+  \McdCard{utilisateur}{(4.1,6)}{UTILISATEUR}{\underline{idUtilisateur}, identifiant, hashMotDePasse, actif}
+
+  \McdCard{categorie}{(13.4,12)}{CATEGORIE}{\underline{idCategorie}, libelle, description}
+  \McdCard{produit}{(13.4,9)}{PRODUIT}{\underline{idProduit}, reference, designation, prixVente, prixAchatReference, seuilAlerte}
+  \McdCard{stock}{(13.4,6)}{STOCK}{\underline{idProduit}, quantiteDisponible, derniereMaj}
+  \McdCard{mouvement}{(13.4,3)}{MOUVEMENT\_STOCK}{\underline{idMouvement}, typeMouvement, quantite, dateMouvement, motif, idEmploye}
+
+  \draw[association] (service.south) -- node[right,font=\scriptsize,fill=white] {RATTACHER 1:N} (employe.north);
+  \draw[association] (employe.south) -- node[right,font=\scriptsize,fill=white] {POSSEDER 1:0..1} (utilisateur.north);
+  \draw[association] (categorie.south) -- node[right,font=\scriptsize,fill=white] {CLASSER 1:N} (produit.north);
+  \draw[association] (produit.south) -- node[right,font=\scriptsize,fill=white] {DISPOSER 1:1} (stock.north);
+  \draw[association] (produit.east) -- (18.0,9) -- (18.0,3) -- (mouvement.east);
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (18.35,6.0) {GENERER 1:N};
+  \draw[association,dashed] (employe.east) -- (8.0,9) -- (8.0,3) -- (mouvement.west);
+  \node[anchor=west,font=\scriptsize,fill=white,inner sep=2pt,align=left] at (8.15,6.0) {ENREGISTRER\\0:N / 0:1};
+
+  \node[noteuml,text width=22cm,anchor=south west] at (0.9,0.55) {Cette planche regroupe les entites organisationnelles et les donnees de catalogue. Les entites Client et Fournisseur sont detaillees avec les transactions commerciales et les approvisionnements.};
+\end{tikzpicture}

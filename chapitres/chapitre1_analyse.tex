@@ -1,0 +1,181 @@
+\chapter{Analyse fonctionnelle du systeme}
+
+\section{Presentation de l'entreprise}
+AFRICA BUSINESS SARL est une entreprise commerciale specialisee dans la vente de materiel informatique et d'outils bureautiques. Selon le sujet, son organisation comprend six services. Le tableau \ref{tab:services} reprend les services et leurs responsabilites telles qu'elles sont indiquees dans l'enonce.
+
+\begin{table}[H]
+\centering
+\caption{Services de l'entreprise et responsabilites principales}
+\label{tab:services}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4.1cm} X}
+\toprule
+Service & Responsabilites indiquees dans le sujet \\
+\midrule
+Direction generale & Supervision de l'entreprise. \\
+Commercial & Gestion des clients et des ventes. \\
+Achats & Approvisionnement en marchandises. \\
+Magasin & Gestion des produits et des stocks. \\
+Comptabilite & Gestion des paiements et des recettes. \\
+Ressources humaines (RH) & Gestion des employes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'entreprise emploie plusieurs agents. Chaque employe est decrit par un identifiant, un nom, des prenoms, une adresse, un numero de telephone et une fonction. Les clients peuvent acheter plusieurs produits ; une vente peut concerner plusieurs produits et donne lieu a une facture. Les produits sont approvisionnes aupres de fournisseurs, et le responsable du magasin doit pouvoir connaitre la quantite disponible a tout moment.
+
+\section{Etude de l'existant}
+Le fonctionnement decrit dans le sujet repose principalement sur deux supports : un cahier et des fichiers Excel. Ces supports peuvent convenir a un volume limite d'operations, mais ils ne garantissent pas a eux seuls une gestion centralisee ni une coordination automatique des mises a jour entre les services.
+
+Les informations peuvent etre saisies plusieurs fois, les historiques peuvent etre difficiles a reconstituer et les calculs de synthese demandent des rapprochements manuels. La vente, la sortie de stock, l'emission de facture et l'encaissement sont des operations liees ; si elles sont suivies sur des supports differents, une difference entre les registres peut apparaitre.
+
+\section{Problemes releves et consequences}
+Le sujet mentionne explicitement sept difficultes. Le tableau \ref{tab:problemes} les reprend et expose leurs effets possibles. Les consequences a moyen et long terme sont des analyses de risques deduites du contexte, et non des incidents supplementaires rapportes comme des faits par l'entreprise.
+
+\begin{longtable}{@{}p{2.8cm}p{3.3cm}p{3.3cm}p{3.3cm}@{}}
+\caption{Problemes et consequences possibles selon l'horizon temporel}\label{tab:problemes}\\
+\toprule
+\textbf{Probleme signale} & \textbf{Court terme} & \textbf{Moyen terme} & \textbf{Long terme} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Probleme signale} & \textbf{Court terme} & \textbf{Moyen terme} & \textbf{Long terme} \\
+\midrule
+\endhead
+Perte possible d'informations sur les clients & Recherche plus lente ; dossier client incomplet. & Historique commercial partiel et suivi de la clientele moins fiable. & Difficulte a analyser la fidelite et a maintenir une relation commerciale suivie. \\
+Suivi difficile des produits en stock & Verification manuelle avant une vente. & Risque accru d'ecarts entre quantites physiques et quantites notees. & Decisions d'approvisionnement moins fiables et immobilisation possible de ressources. \\
+Ventes pas toujours correctement enregistrees & Correction et rapprochement des operations. & Historique des ventes incomplet et indicateurs commerciaux fragiles. & Analyse de l'activite et planification commerciale moins fiables. \\
+Factures etablies manuellement & Temps de preparation et de verification plus important. & Risque d'erreurs de saisie ou de numerotation. & Archivage et rapprochement ventes-paiements plus difficiles. \\
+Recettes journalieres et mensuelles difficiles a connaitre & Production des totaux necessitant des calculs manuels. & Retard dans le suivi des encaissements. & Pilotage financier insuffisamment reactif. \\
+Absence de situation financiere actualisee & La direction dispose d'une vision decalee. & Les decisions reposent sur des chiffres qui doivent etre consolides. & Difficulte a comparer les resultats et a anticiper les besoins de tresorerie. \\
+Enregistrement des memes informations par plusieurs employes & Doublons et divergences possibles. & Temps consacre a la verification et a la correction. & Qualite des donnees et responsabilite des operations difficiles a etablir. \\
+\bottomrule
+\end{longtable}
+
+\section{Justification de l'informatisation}
+La demande d'informatisation s'explique par la necessite de disposer d'une information unique, structurée et mise a jour au fil des operations. Une base de donnees centralisee permet de relier les clients aux ventes, les ventes aux factures, les factures aux paiements, les produits aux mouvements de stock et les commandes aux receptions.
+
+Le dispositif vise notamment a :
+\begin{itemize}
+  \item reduire les ressaisies et les doublons en utilisant des identifiants uniques ;
+  \item retrouver plus facilement les informations clients et fournisseurs ;
+  \item assurer le suivi des ventes et de leurs lignes de detail ;
+  \item mettre a jour le stock au moment de la validation d'une vente ou de la reception d'un approvisionnement ;
+  \item produire les etats de gestion a partir des donnees enregistrees ;
+  \item limiter les acces aux informations selon les responsabilites des utilisateurs ;
+  \item sauvegarder les donnees et pouvoir les restaurer en cas d'incident.
+\end{itemize}
+
+\section{Identification des acteurs et responsabilites}
+Les acteurs sont les personnes ou roles qui interagissent avec le dispositif. Les six services de l'entreprise constituent les acteurs organisationnels principaux. Un administrateur technique est ajoute pour executer les taches d'administration demandees dans le sujet. Il s'agit d'un role technique et non d'un septieme service.
+
+\begin{longtable}{p{3.2cm} p{5.1cm} p{6.0cm}}
+\caption{Acteurs, informations manipulees et responsabilites}\label{tab:acteurs}\\
+\toprule
+\textbf{Acteur} & \textbf{Informations principales} & \textbf{Responsabilites dans le dispositif} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Acteur} & \textbf{Informations principales} & \textbf{Responsabilites dans le dispositif} \\
+\midrule
+\endhead
+Directeur general & Rapports de ventes, recettes, stocks, factures et approvisionnements. & Consulter les indicateurs et superviser l'activite. La consultation n'autorise pas automatiquement la modification des donnees operationnelles. \\
+Commercial & Clients, ventes, lignes de vente, produits et factures. & Enregistrer et rechercher les clients, preparer une vente, verifier les produits disponibles, valider une vente et consulter les factures associees. \\
+Agent des achats & Fournisseurs, commandes, lignes de commande et receptions. & Enregistrer les fournisseurs, preparer et suivre les commandes, enregistrer les receptions en coordination avec le magasin. \\
+Magasinier & Produits, quantites disponibles, mouvements de stock et receptions. & Consulter les quantites, enregistrer les receptions et les mouvements d'ajustement autorises. \\
+Comptable & Factures, paiements et situations des factures. & Enregistrer les paiements, suivre les montants regles et les restes a payer, produire les etats de recettes. \\
+Agent RH & Employes, services, fonctions et comptes associes. & Enregistrer et mettre a jour les dossiers du personnel ; consulter les informations administratives necessaires. \\
+Administrateur technique & Comptes MySQL, roles, privileges, sauvegardes et restaurations. & Administrer le schema, creer les comptes techniques, attribuer les privileges et verifier les sauvegardes. \\
+Client (tiers) & Identite et coordonnees. & Acheter les produits et recevoir une facture. Le sujet ne demande pas un compte utilisateur client. \\
+Fournisseur (tiers) & Raison sociale, contact et coordonnees. & Fournir les produits commandes. Le sujet ne demande pas un compte utilisateur fournisseur. \\
+\bottomrule
+\end{longtable}
+
+\NoteHypothese{chaque utilisateur interne se connecte avec un compte personnel. Le compte applicatif de la table \Code{utilisateur} est associe a un employe ; il ne doit pas etre confondu avec le compte technique MySQL qui porte les privileges sur la base.}
+
+\section{Informations a enregistrer par domaine}
+Le sujet fournit explicitement les attributs de l'employe, mais pas un dictionnaire exhaustif pour les clients, produits ou fournisseurs. Les champs ci-dessous constituent donc une proposition minimale a confirmer lors de la validation du besoin.
+
+\begin{table}[H]
+\centering
+\caption{Synthese des informations a gerer par domaine}
+\label{tab:informations-domaines}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.1cm} X}
+\toprule
+Domaine & Informations proposees \\
+\midrule
+Employes & Identifiant, matricule, nom, prenoms, adresse, telephone, fonction et service. \\
+Utilisateurs & Identifiant de connexion, empreinte cryptographique du mot de passe, etat du compte et dates de connexion. \\
+Clients & Code client, type, nom ou raison sociale, telephone, courriel et adresse. \\
+Fournisseurs & Code fournisseur, raison sociale, personne de contact, telephone, courriel et adresse. \\
+Produits & Reference, designation, description, categorie, prix de vente, prix d'achat de reference et seuil d'alerte. \\
+Ventes & Numero, date, client, commercial, statut et montant total. \\
+Lignes de vente & Produit, quantite, prix unitaire applique et remise eventuelle. \\
+Factures & Numero, vente d'origine, date d'emission et montant facture. \\
+Paiements & Facture, date, montant, mode, reference et comptable ayant enregistre le reglement. \\
+\shortstack[l]{Approvision-\\nements} & Fournisseur, commande, produits commandes, quantites attendues, receptions et quantites effectivement recues. \\
+Stocks & Quantite disponible et historique date des entrees, sorties et ajustements. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Operations attendues}
+Le dispositif doit au minimum permettre les operations suivantes :
+\begin{enumerate}
+  \item creer, consulter et mettre a jour les dossiers des clients et fournisseurs ;
+  \item enregistrer les employes et leur rattachement a un service ;
+  \item gerer les produits, les categories et les quantites en stock ;
+  \item creer une vente composee d'une ou plusieurs lignes ;
+  \item verifier la disponibilite des produits avant validation ;
+  \item valider une vente, diminuer les stocks et emettre sa facture ;
+  \item enregistrer un ou plusieurs paiements pour une facture ;
+  \item preparer une commande fournisseur et suivre ses receptions ;
+  \item enregistrer les mouvements de stock et consulter l'historique ;
+  \item produire les rapports demandes dans le sujet ;
+  \item administrer les utilisateurs, les roles et les droits d'acces ;
+  \item sauvegarder la base et restaurer une copie de test.
+\end{enumerate}
+
+\section{Besoins non fonctionnels}
+Au-dela des fonctionnalites, le dispositif doit respecter les exigences de qualite suivantes.
+
+\begin{description}[leftmargin=3.8cm,style=nextline]
+  \item[Integrite] Les cles etrangeres, contraintes et transactions doivent eviter les incoherences entre ventes, factures, paiements et stocks.
+  \item[Confidentialite] Un utilisateur ne doit acceder qu'aux informations necessaires a sa fonction.
+  \item[Tra\c{c}abilite] Les operations importantes doivent etre rattachees a un utilisateur ou a un employe et datees.
+  \item[Disponibilite] Le dispositif doit etre accessible aux services autorises pendant les heures de fonctionnement prevues.
+  \item[Performance] Les recherches frequentes et les rapports doivent s'appuyer sur des index pertinents et des requetes raisonnables.
+  \item[Maintenabilite] La separation des modules et la documentation doivent faciliter les evolutions.
+  \item[Recuperation] Les sauvegardes doivent etre periodiques et leur restauration testee.
+  \item[Ergonomie] Les operations frequentes doivent etre compréhensibles et les erreurs de saisie signalees clairement.
+\end{description}
+
+\section{Rapports de gestion attendus}
+Les informations de gestion sont extraites des operations enregistrees et servent au suivi de l'activite. Le sujet cite explicitement plusieurs rapports qui seront realises sous forme de requetes SQL au chapitre 4.
+
+\begin{table}[H]
+\centering
+\caption{Rapports de gestion et donnees necessaires}
+\label{tab:rapports}
+\begin{tabularx}{\textwidth}{p{4.1cm} X}
+\toprule
+\textbf{Rapport} & \textbf{Donnees necessaires} \\
+\midrule
+Produits les plus vendus & Produits, lignes de vente, quantites et statut des ventes. \\
+Clients ayant moins de trois achats & Clients et nombre de ventes validees par client. \\
+Montant des ventes par commercial & Employes, ventes et montants des ventes validees. \\
+Liste des fournisseurs & Coordonnees des fournisseurs actifs. \\
+Produits jamais vendus & Produits et existence de lignes de vente validees. \\
+Factures impayees ou partiellement payees & Montant des factures et cumul des paiements. \\
+Total des paiements recus & Montants des paiements enregistres. \\
+Ventes entre deux dates & Dates, numeros, clients, commerciaux et montants. \\
+Meilleur client & Cumul du montant des ventes validees par client. \\
+Chiffre d'affaires par commercial & Ventes validees et montants associes a chaque commercial. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Perimetre, acteurs et limites}
+Le systeme couvre les operations internes des six services. Les clients et fournisseurs sont des tiers repertories. L'administrateur technique gere les aspects MySQL. La gestion de la paie, des conges, des retours clients, des avoirs, de la TVA, des garanties, de la livraison et des multi-depots n'est pas decrite dans l'enonce ; ces fonctions ne sont donc pas integrees au noyau du modele. Elles pourront etre ajoutees apres validation d'un besoin specifique.
+
+\section{Conclusion du chapitre}
+L'analyse met en evidence un besoin de centralisation et de coordination des informations. Les principaux objets metier sont les employes, clients, fournisseurs, produits, ventes, lignes de vente, factures, paiements, commandes, receptions et mouvements de stock. Les acteurs et les operations qui viennent d'etre identifies serviront de base a la modelisation UML.

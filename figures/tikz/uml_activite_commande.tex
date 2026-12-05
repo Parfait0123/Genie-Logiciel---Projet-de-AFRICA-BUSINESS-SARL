@@ -1,0 +1,41 @@
+\begin{tikzpicture}[diagramme,scale=0.92,transform shape]
+  \tikzset{fleche/.style={draw=steel,line width=0.8pt,-{Latex[length=2mm]}},
+           tache/.style={activite,text width=5.8cm},
+           tacheSide/.style={activite,text width=4.4cm},
+           dec/.style={decision,text width=2.7cm}}
+  \node[debutfin] (start) at (0,0) {Debut};
+  \node[tache] (fournisseur) at (0,-1.4) {Selectionner un fournisseur};
+  \node[tache] (creer) at (0,-2.8) {Creer la commande et definir sa reference};
+  \node[tache] (lignes) at (0,-4.2) {Ajouter les produits, quantites et prix d'achat};
+  \node[dec] (valider) at (0,-6.0) {Commande complete ?};
+  \node[tacheSide] (corriger) at (5.1,-6.0) {Completer ou corriger les lignes de commande};
+  \node[tache] (envoyer) at (0,-7.8) {Valider puis transmettre la commande au fournisseur};
+  \node[tache] (attendre) at (0,-9.3) {Suivre la commande et attendre la livraison};
+  \node[dec] (livraison) at (0,-11.1) {Livraison recue ?};
+  \node[tacheSide] (relance) at (5.1,-11.1) {Relancer le fournisseur et maintenir la commande ouverte};
+  \node[tache] (controle) at (0,-12.9) {Comparer les quantites recues aux quantites commandees};
+  \node[dec] (totale) at (0,-14.7) {Reception totale ?};
+  \node[tacheSide] (partielle) at (-5.1,-14.7) {Enregistrer une reception partielle et le reliquat};
+  \node[tacheSide] (complete) at (5.1,-14.7) {Cloturer la commande comme recue};
+  \node[tache] (stock) at (0,-16.5) {Mettre a jour le stock a partir des quantites recues};
+  \node[debutfin] (fin) at (0,-18.1) {Fin};
+
+  \draw[fleche] (start) -- (fournisseur);
+  \draw[fleche] (fournisseur) -- (creer);
+  \draw[fleche] (creer) -- (lignes);
+  \draw[fleche] (lignes) -- (valider);
+  \draw[fleche] (valider.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (corriger.west);
+  \draw[fleche] (corriger.north) |- (lignes.east);
+  \draw[fleche] (valider.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (envoyer.north);
+  \draw[fleche] (envoyer) -- (attendre);
+  \draw[fleche] (attendre) -- (livraison);
+  \draw[fleche] (livraison.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (relance.west);
+  \draw[fleche] (relance.north) |- (attendre.east);
+  \draw[fleche] (livraison.south) -- node[pos=0.50,right=3.15cm,font=\footnotesize\bfseries,fill=white,inner sep=2pt] {Oui} (controle.north);
+  \draw[fleche] (controle) -- (totale);
+  \draw[fleche] (totale.west) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Non} (partielle.east);
+  \draw[fleche] (totale.east) -- node[pos=0.50,above,font=\footnotesize\bfseries,fill=white,inner sep=1.5pt] {Oui} (complete.west);
+  \draw[fleche] (partielle.south) |- (stock.west);
+  \draw[fleche] (complete.south) |- (stock.east);
+  \draw[fleche] (stock) -- (fin);
+\end{tikzpicture}

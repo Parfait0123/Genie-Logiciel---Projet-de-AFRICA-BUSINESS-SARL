@@ -1,0 +1,26 @@
+\begin{tikzpicture}[diagramme,scale=0.95,transform shape]
+  \tikzset{
+    noeud/.style={draw=navy,fill=pale,rounded corners=3pt,line width=0.9pt,minimum width=5.3cm,minimum height=2.15cm,align=center,text width=4.8cm},
+    serveur/.style={draw=teal,fill=paleteal,rounded corners=3pt,line width=1pt,minimum width=5.6cm,minimum height=2.5cm,align=center,text width=5.1cm},
+    liaison/.style={draw=steel,line width=0.85pt,-{Latex[length=2mm]}},
+    zone/.style={draw=linegray,dashed,rounded corners=5pt,line width=0.8pt}
+  }
+  \draw[zone] (0.5,1.25) rectangle (25.2,12.7);
+  \node[anchor=north west,font=\sffamily\bfseries\color{steel},fill=white,inner sep=2pt] at (0.8,12.65) {RESEAU LOCAL DE L'ENTREPRISE};
+
+  \node[noeud] (postes) at (4.0,9.2) {\textbf{<<device>>}\\[3pt]\sffamily\bfseries Postes utilisateurs\\\scriptsize Direction, commercial, achats, magasin, comptabilite et RH\\\scriptsize Navigateur / client applicatif securise};
+  \node[noeud,minimum width=4.8cm,text width=4.4cm] (switch) at (10.6,9.2) {\textbf{<<device>>}\\[3pt]\sffamily\bfseries Commutateur / pare-feu\\\scriptsize LAN, filtrage reseau, controle des flux};
+  \node[serveur] (app) at (17.5,9.2) {\textbf{<<node>>}\\[3pt]\sffamily\bfseries Serveur applicatif\\\scriptsize API et logique metier\\\scriptsize Authentification, ventes, stocks, facturation};
+
+  \node[serveur] (db) at (17.5,4.0) {\textbf{<<node>>}\\[3pt]\sffamily\bfseries Serveur de base de donnees\\\scriptsize MySQL 8.0+ / InnoDB\\\scriptsize Base africa\_business, vues, procedures et declencheurs};
+  \node[noeud,minimum width=4.8cm,text width=4.4cm] (printer) at (4.0,4.0) {\textbf{<<device>>}\\[3pt]\sffamily\bfseries Imprimante reseau\\\scriptsize Edition des documents};
+  \node[noeud,minimum width=4.6cm,text width=4.2cm] (backup) at (22.8,4.0) {\textbf{<<device>>}\\[3pt]\sffamily\bfseries Support de sauvegarde\\\scriptsize Copie chiffree et stockage separe};
+
+  \draw[liaison] (postes.east) -- node[above,font=\scriptsize,fill=white] {LAN} (switch.west);
+  \draw[liaison] (switch.east) -- node[above,font=\scriptsize,fill=white] {HTTPS} (app.west);
+  \draw[liaison] (app.south) -- node[right,font=\scriptsize,fill=white] {Connexion privee / SQL} (db.north);
+  \draw[liaison] (switch.south) -- node[left,font=\scriptsize,fill=white] {Impression} (printer.north);
+  \draw[liaison] (db.north east) to[out=35,in=145] node[above=5pt,font=\scriptsize,fill=white,inner sep=2pt] {Sauvegarde chiffree} (backup.north west);
+
+  \node[noteuml,text width=22.8cm,anchor=north west] at (1.0,0.85) {Le serveur MySQL n'est pas expose directement aux postes utilisateurs ni a Internet. Les acces a la base sont autorises depuis le serveur applicatif et l'administration. La sauvegarde doit etre conservee sur un support distinct et faire l'objet de tests de restauration.};
+\end{tikzpicture}

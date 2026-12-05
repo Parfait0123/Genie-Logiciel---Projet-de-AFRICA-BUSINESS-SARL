@@ -1,0 +1,72 @@
+\begin{tikzpicture}[diagramme,scale=0.92,transform shape]
+  \tikzset{
+    acteurtrait/.style={draw=teal,line width=0.9pt},
+    cas/.style={ellipse,draw=navy,fill=pale,line width=0.8pt,minimum width=4.55cm,minimum height=0.88cm,align=center,font=\small},
+    assoc/.style={draw=steel,line width=0.55pt},
+    include/.style={draw=teal,dashed,line width=0.8pt,-{Latex[length=2mm]}}
+  }
+  \newcommand{\ActeurLocal}[3]{%
+    \draw[acteurtrait] (#2,{#3+0.43}) circle (0.16);
+    \draw[acteurtrait] (#2,{#3+0.27}) -- (#2,{#3-0.22});
+    \draw[acteurtrait] ({#2-0.24},{#3+0.08}) -- ({#2+0.24},{#3+0.08});
+    \draw[acteurtrait] (#2,{#3-0.22}) -- ({#2-0.20},{#3-0.52});
+    \draw[acteurtrait] (#2,{#3-0.22}) -- ({#2+0.20},{#3-0.52});
+    \node[font=\scriptsize\bfseries,text=ink,align=center] at (#2,{#3-0.83}) {#1};
+  }
+  % Frontiere du systeme
+  \draw[draw=navy,line width=1pt,rounded corners=5pt,fill=white] (4.45,-5.05) rectangle (21.55,5.18);
+  \node[anchor=north west,font=\sffamily\bfseries\color{navy},fill=white,inner sep=3pt] at (4.72,5.12) {SYSTEME DE GESTION - AFRICA BUSINESS SARL};
+
+  % Cas d'utilisation : trois familles fonctionnelles.
+  \node[cas] (u_clients) at (7.25,4.0) {Gerer les clients};
+  \node[cas] (u_vente) at (7.25,2.0) {Preparer et valider une vente};
+  \node[cas] (u_catalogue) at (7.25,0.0) {Consulter le catalogue};
+  \node[cas] (u_fournisseurs) at (7.25,-2.0) {Gerer les fournisseurs};
+  \node[cas] (u_commandes) at (7.25,-4.0) {Gerer les commandes};
+
+  \node[cas] (u_stock) at (13.0,4.0) {Verifier la disponibilite du stock};
+  \node[cas] (u_reception) at (13.0,2.0) {Enregistrer une reception};
+  \node[cas] (u_facture) at (13.0,0.0) {Emettre une facture};
+  \node[cas] (u_paiement) at (13.0,-2.0) {Enregistrer un paiement};
+  \node[cas] (u_rapports) at (13.0,-4.0) {Consulter les rapports};
+
+  \node[cas] (u_suivi) at (18.75,4.0) {Suivre les reglements};
+  \node[cas] (u_factures) at (18.75,2.0) {Consulter les factures};
+  \node[cas] (u_employes) at (18.75,0.0) {Gerer les employes};
+  \node[cas] (u_comptes) at (18.75,-2.0) {Administrer les comptes};
+  \node[cas] (u_backup) at (18.75,-4.0) {Sauvegarder et restaurer};
+
+  % Associations acteurs / cas d'utilisation.
+  \begin{scope}[on background layer]
+    \draw[assoc] (1.35,4.0) -- (3.25,4.0) |- (u_rapports.west);
+    \draw[assoc] (1.35,2.0) to[out=0,in=180] (u_clients.west);
+    \draw[assoc] (1.35,2.0) to[out=0,in=180] (u_vente.west);
+    \draw[assoc] (1.35,2.0) to[out=0,in=180] (u_catalogue.west);
+    \draw[assoc] (1.35,2.0) to[out=0,in=180] (u_factures.west);
+    \draw[assoc] (1.35,0.0) to[out=0,in=180] (u_fournisseurs.west);
+    \draw[assoc] (1.35,0.0) to[out=0,in=180] (u_commandes.west);
+    \draw[assoc] (1.35,-2.0) to[out=0,in=180] (u_stock.west);
+    \draw[assoc] (1.35,-2.0) to[out=0,in=180] (u_reception.west);
+    \draw[assoc] (1.35,-2.0) to[out=0,in=180] (u_catalogue.west);
+    \draw[assoc] (1.35,-4.0) to[out=0,in=180] (u_employes.west);
+    \draw[assoc] (23.7,3.1) to[out=180,in=0] (u_suivi.east);
+    \draw[assoc] (23.7,3.1) to[out=180,in=0] (u_paiement.east);
+    \draw[assoc] (23.7,3.1) to[out=180,in=0] (u_factures.east);
+    \draw[assoc] (23.7,3.1) to[out=180,in=0] (u_rapports.east);
+    \draw[assoc] (23.7,-1.8) to[out=180,in=0] (u_comptes.east);
+    \draw[assoc] (23.7,-1.8) to[out=180,in=0] (u_backup.east);
+  \end{scope}
+
+  % Relation obligatoire : la validation d'une vente inclut l'emission de la facture.
+  \draw[include] (u_vente.north east) to[out=25,in=205] node[midway,above,sloped,fill=white,inner sep=1pt,font=\scriptsize\bfseries,text=teal] {<<include>>} (u_stock.south west);
+  \draw[include] (u_vente.south east) to[out=-15,in=195] node[midway,below,sloped,fill=white,inner sep=1pt,font=\scriptsize\bfseries,text=teal] {<<include>>} (u_facture.north west);
+
+  % Acteurs externes au systeme.
+  \ActeurLocal{Direction generale}{0.95}{4.0}
+  \ActeurLocal{Commercial}{0.95}{2.0}
+  \ActeurLocal{Agent des achats}{0.95}{0.0}
+  \ActeurLocal{Magasinier}{0.95}{-2.0}
+  \ActeurLocal{Agent RH}{0.95}{-4.0}
+  \ActeurLocal{Comptable}{24.0}{3.1}
+  \ActeurLocal{Administrateur}{24.0}{-1.8}
+\end{tikzpicture}

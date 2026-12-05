@@ -1,0 +1,23 @@
+\begin{tikzpicture}[diagramme,scale=0.97,transform shape]
+  % Planche 1 : types physiques des tables de reference et de catalogue.
+  \RelationCard{service}{(4.2,12)}{service}{id\_service BIGINT PK ; code\_service VARCHAR(20) UQ ; libelle VARCHAR(100) UQ}
+  \RelationCard{employe}{(4.2,9)}{employe}{id\_employe BIGINT PK ; matricule VARCHAR(30) UQ ; id\_service BIGINT FK ; nom VARCHAR(100) ; fonction VARCHAR(100)}
+  \RelationCard{utilisateur}{(4.2,6)}{utilisateur}{id\_utilisateur BIGINT PK ; id\_employe BIGINT FK/UQ ; identifiant VARCHAR(80) UQ ; mot\_de\_passe\_hash VARCHAR(255)}
+
+  \RelationCard{categorie}{(13.1,12)}{categorie}{id\_categorie BIGINT PK ; libelle VARCHAR(100) UQ ; description VARCHAR(255)}
+  \RelationCard{produit}{(13.1,9)}{produit}{id\_produit BIGINT PK ; reference VARCHAR(40) UQ ; id\_categorie BIGINT FK ; prix\_vente DECIMAL(14,2) ; seuil\_alerte INT UNSIGNED}
+  \RelationCard{stock}{(13.1,6)}{stock}{id\_produit BIGINT PK/FK ; quantite\_disponible INT UNSIGNED ; derniere\_maj DATETIME}
+  \RelationCard{mouvement}{(13.1,3)}{mouvement\_stock}{id\_mouvement BIGINT PK ; id\_produit BIGINT FK ; id\_employe BIGINT FK ; type\_mouvement ENUM ; quantite INT UNSIGNED ; date\_mouvement DATETIME}
+
+  \RelationCard{client}{(22,12)}{client}{id\_client BIGINT PK ; code\_client VARCHAR(30) UQ ; type\_client ENUM ; nom VARCHAR(100) ; raison\_sociale VARCHAR(180)}
+  \RelationCard{fournisseur}{(22,9)}{fournisseur}{id\_fournisseur BIGINT PK ; code\_fournisseur VARCHAR(30) UQ ; raison\_sociale VARCHAR(180) ; telephone VARCHAR(30)}
+
+  \draw[association] (service.south) -- node[right,font=\scriptsize,fill=white] {FK} (employe.north);
+  \draw[association] (employe.south) -- node[right,font=\scriptsize,fill=white] {FK / UQ} (utilisateur.north);
+  \draw[association] (categorie.south) -- node[right,font=\scriptsize,fill=white] {FK} (produit.north);
+  \draw[association] (produit.south) -- node[right,font=\scriptsize,fill=white] {PK / FK} (stock.north);
+  \draw[association] (produit.east) -- (18.0,9) -- (18.0,3) -- (mouvement.east);
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (18.35,6.0) {FK};
+
+  \node[noteuml,text width=22cm,anchor=south west] at (0.8,0.15) {Les types sont ceux du schema MySQL InnoDB. PK : cle primaire ; FK : cle etrangere ; UQ : contrainte UNIQUE. Les contraintes CHECK, index et valeurs par defaut sont definis dans le script SQL.};
+\end{tikzpicture}
